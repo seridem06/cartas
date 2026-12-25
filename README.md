@@ -21,6 +21,8 @@ Los celulares se comunican por un servicio MQTT público, con mensajes cifrados 
 
 ## Ayuda
 
+El botón **Fondo** alterna entre dos escenas: Abismo (la mesa bajo la luna eclipsada) y Ciudad (una ciudad en 3D, negra con trazos blancos).
+
 El botón **Velocidad** cambia el ritmo de las jugadas: Tranquila, Normal o Rápida.
 
 El botón **Consejo** marca la jugada recomendada y explica por qué.
