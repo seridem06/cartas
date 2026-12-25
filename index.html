@@ -192,8 +192,8 @@ body.title #game,body.title #net{visibility:hidden}
 </style>
 <main id="net">
   <div class="bar">
-    <div class="who t">Sala <span id="code"></span></div><span id="pot"></span>
-    <div style="display:flex;gap:8px"><button class="ico" id="nsnd" aria-label="Sonido"></button><button class="ico t" id="nhlp" aria-label="Cómo se juega">?</button><button class="ico" id="nout" aria-label="Salir de la sala"><svg viewBox="0 0 24 24" fill="none" stroke="#f1e8d2" stroke-width="3" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
+    <div class="who t"><span class="sl">Sala </span><span id="code"></span></div><span id="pot"></span>
+    <div style="display:flex;gap:8px"><button class="ico" id="nmic"></button><button class="ico" id="nchat" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="#f1e8d2" stroke-width="2.4" stroke-linejoin="round"><path d="M4 4H20V16H11L6 20.5V16H4Z"/></svg><span id="nun"></span></button><button class="ico" id="nsnd" aria-label="Sonido"></button><button class="ico t" id="nhlp" aria-label="Cómo se juega">?</button><button class="ico" id="nout" aria-label="Salir de la sala"><svg viewBox="0 0 24 24" fill="none" stroke="#f1e8d2" stroke-width="3" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
   </div>
   <div id="seats"></div>
   <div class="gap b"></div>
@@ -205,6 +205,30 @@ body.title #game,body.title #net{visibility:hidden}
   <div id="ninfo" aria-live="polite"></div>
   <div id="nacts"></div>
 </main>
+<style>
+#net .ico{position:relative}#nmic.on{background:var(--fire)}#nmic.on svg{stroke:var(--ink)}#nmic.mu{background:var(--blood)}#nmic.call{box-shadow:0 0 0 2px var(--gold);animation:call 1.2s ease-in-out infinite alternate}@keyframes call{to{box-shadow:0 0 0 5px #e0ad4c55}}
+#nun{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--blood);color:#fff;font:800 13px/20px "Alegreya Sans",sans-serif;text-align:center;padding:0 4px}#nun:empty{display:none}
+#chat{position:fixed;z-index:38;right:12px;bottom:12px;width:clamp(240px,23vw,330px);height:min(66dvh,560px);display:none;flex-direction:column;background:#140a22f5;border:3px solid var(--ink);box-shadow:0 0 0 2px var(--gold);border-radius:12px;padding:10px}
+body.net #chat.open{display:flex}
+.chh{display:flex;align-items:center;gap:8px;justify-content:space-between}.chh .t{font-size:26px;color:var(--gold)}
+#vrow{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#0a0610;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:15px;line-height:1.2;font-weight:700}#vrow .btn{min-height:40px;padding:0 10px;font-size:15px}
+#clist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px;overscroll-behavior:contain}
+.cm{display:flex;gap:7px;align-items:flex-end;max-width:92%}.cm .av{width:28px;height:28px}.cm p{margin:0;background:#33204f;border-radius:10px 10px 10px 2px;padding:5px 10px;line-height:1.25;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.cm b{display:block;font-size:13px;color:var(--gold)}
+.cm.me{align-self:flex-end}.cm.me p{background:var(--fire);color:var(--ink);border-radius:10px 10px 2px 10px;font-weight:700}.sys{align-self:center;font-size:14px;color:#cdbce6;text-align:center}
+#quick{display:flex;gap:6px;overflow-x:auto;padding:6px 0;flex:none}#quick button{flex:none;min-height:36px;padding:0 11px;border:2px solid var(--mist);border-radius:18px;font-weight:700;font-size:15px}
+#cform{display:flex;gap:6px}#cin{flex:1;min-height:44px;font:700 16px "Alegreya Sans",sans-serif;padding:0 10px;border:2px solid var(--mist);border-radius:6px;background:#0a0610;color:var(--bone);user-select:text;-webkit-user-select:text}#cform .btn{padding:0 12px}
+#net>#seats{z-index:31}.seat{position:relative}.bub{position:absolute;left:4px;right:4px;top:calc(100% - 14px);z-index:34;background:var(--bone);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:4px 7px;font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere;pointer-events:none}
+.vi{position:absolute;right:5px;top:5px;width:18px;height:18px}.vi svg{width:18px;height:18px}.av.sp{box-shadow:0 0 0 3px var(--fire)}
+@media(max-width:999px){#chat{left:8px;right:8px;width:auto;top:58px;bottom:auto;height:min(46dvh,420px)}}
+@media(max-width:600px){#net .sl{display:none}#net>.bar:first-child>div:last-child{gap:5px!important}#net .ico{width:37px}#pot{font-size:15px}}
+</style>
+<aside id="chat" aria-label="Chat de la sala">
+  <div class="chh"><span class="t">Chat</span><button class="ico" id="cx" aria-label="Cerrar chat"><svg viewBox="0 0 24 24" fill="none" stroke="#f1e8d2" stroke-width="3" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
+  <div id="vrow"><span id="vst"></span><button class="btn" id="vbt"></button></div>
+  <div id="clist" role="log" aria-live="polite"></div>
+  <div id="quick"></div>
+  <form id="cform"><input id="cin" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Escribe un mensaje" aria-label="Mensaje"><button class="btn">Enviar</button></form>
+</aside>
 <dialog id="room" aria-labelledby="rt">
   <h2 id="rt">Entrar a una sala</h2>
   <div id="rform">
@@ -596,7 +620,7 @@ document.querySelector('.pick').onclick=e=>{const b=e.target.closest('button');i
 $('acts').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)ACT[b.dataset.a]()};
 $('mid').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;if(S.ph=='draw')drawMe(b.id);else if(S.ph=='drop'&&b.id=='pozo'&&sel!=null)ACT.drop()};
 $('mine').onclick=e=>{const b=e.target.closest('button');if(!b||busy||S.ph!='drop')return;const c=+b.dataset.c;if(sel==c)return ACT.drop();sel=c;rec=null;render();document.querySelector(`#mine [data-c="${c}"]`)?.focus({preventScroll:true});info(c==S.tk?'Esa la acabas de sacar del pozo. Bota otra.':`Tócala otra vez para botar <b>${la(c)}</b>.`)};
-$('snd').onclick=()=>{mute=!mute;store.set('mute',mute);audio();if(mg)mg.gain.value=mute?0:.5;drawSnd()};
+$('snd').onclick=()=>{mute=!mute;store.set('mute',mute);audio();if(mg)mg.gain.value=vol();drawSnd()};
 $('hlp').onclick=()=>help(S.g);$('cls').onclick=()=>$('help').close();
 $('help').addEventListener('close',()=>{if(S)store.set('saw'+S.g,1);const f=after;after=null;f&&f()});
 $('out').onclick=()=>{$('vt').textContent='El Arlequín del Abismo';$('vp').textContent='¿A qué jugamos ahora?';title()};
@@ -627,7 +651,7 @@ const openRoom=async(code,id,name,host,cl)=>{const key=await crypto.subtle.impor
  const me=N={cl,code,id,name,host,key,base};heard=Date.now();
  cl.on('message',async(_,p)=>{try{const [a,b]=D8.decode(p).split('.'),o=JSON.parse(D8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},key,un64(b))));if(N==me)host?fromGuest(o):fromHost(o)}catch{}});
  await new Promise(r=>cl.subscribe(base+(host?'h':'p/'+id),()=>r()))};
-const shut=()=>{shutBet();shutRep();if($('chars').open)$('chars').close();const n=N;N=R=V=null;sess.set(null);if(n)setTimeout(()=>n.cl.end(),400);lock?.release?.().catch(()=>{});lock=null;document.body.classList.remove('net')};
+const shut=()=>{chatEnd();shutBet();shutRep();if($('chars').open)$('chars').close();const n=N;N=R=V=null;sess.set(null);if(n)setTimeout(()=>n.cl.end(),400);lock?.release?.().catch(()=>{});lock=null;document.body.classList.remove('net')};
 const awake=async()=>{try{if(N&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const showNet=()=>{audio();run++;S=null;busy=false;sel=rec=null;for(const i of ['mine','riv','mid'])$(i).innerHTML='';enter();document.body.classList.add('net');if($('room').open)$('room').close();awake()};
 
@@ -637,12 +661,12 @@ const save=()=>N?.host&&sess.set({host:1,code:N.code,id:N.id,name:N.name,R});
 const view=i=>{const open=R.ph=='end'||R.ph=='over',e=R.ev&&{...R.ev};if(e&&e.k=='draw'&&e.i!=i)delete e.c;const h=R.mano||[];
  return{v:R.v,g:R.g,ph:R.ph,st:R.st,me:i,turn:R.turn,tk:R.turn==i?R.tk:null,top:R.pozo.at(-1)??null,dl:Math.max(0,Math.ceil((R.dl-Date.now())/1000)),ev:e,win:R.win,
   mano:R.g=='21'?(R.st=='play'&&!open?h.slice(0,1):h):[],hide:R.g=='21'&&R.st=='play'&&!open,
-  seats:R.seats.map((s,j)=>({nm:s.nm,bot:!!s.bot,on:s.on,w:s.w,st:s.st,n:s.hand.length,cards:j==i||R.g=='21'||open?s.hand:null,ch:s.ch,bet:s.bet??null,sal:s.sal||0,net:s.net||0})),pot:R.pot||0,...(R.ph=='over'?{hist:R.hist,secs:R.secs}:{})}};
+  seats:R.seats.map((s,j)=>({nm:s.nm,bot:!!s.bot,on:s.on,w:s.w,st:s.st,n:s.hand.length,cards:j==i||R.g=='21'||open?s.hand:null,ch:s.ch,pub:s.pub,vo:s.bot?0:s.vo||0,mu:!!s.mu,bet:s.bet??null,sal:s.sal||0,net:s.net||0})),pot:R.pot||0,...(R.ph=='over'?{hist:R.hist,secs:R.secs}:{})}};
 const cast=()=>{if(!R)return;cast0=Date.now();R.seats.forEach((s,i)=>{if(i==0)fromHost(view(0));else if(!s.bot)post('p/'+s.id,view(i))})};
 const bump=ev=>{R.v++;R.ev=ev;R.ts=Date.now();save();cast()};
 const pull=()=>{if(!R.deck.length){const t=R.pozo.pop();R.deck=shuf(R.pozo);R.pozo=t==null?[]:[t]}return R.deck.pop()};
 const clock=s=>{R.dl=Date.now()+s*1000};
-const newRoom=(g,id,nm)=>({g,v:1,ph:'lobby',st:'',seats:[{id,nm,ch:myChar(),on:true,w:0,hand:[],st:'',seen:Date.now()}],deck:[],pozo:[],mano:[],turn:-1,tk:null,dl:0,n:0,win:[],ev:null,ts:0});
+const newRoom=(g,id,nm)=>({g,v:1,ph:'lobby',st:'',seats:[{id,nm,pub:rid(6),ch:myChar(),on:true,w:0,hand:[],st:'',seen:Date.now()}],deck:[],pozo:[],mano:[],turn:-1,tk:null,dl:0,n:0,win:[],ev:null,ts:0});
 const nextHand=()=>{R.deck=shuf([...Array(52).keys()]);R.pozo=[];R.mano=[];R.win=[];R.tk=null;R.ph='play';for(const s of R.seats){s.hand=R.deck.splice(0,R.g=='21'?2:7);s.st='play'}
  if(R.g=='21'){R.mano=R.deck.splice(0,2);R.st='play';R.turn=-1;for(const s of R.seats)if(sum21(s.hand).s==21)s.st='done'}
  else{R.pozo=[R.deck.pop()];R.turn=R.n%R.seats.length;R.st='draw';R.fk=10+rnd(11)}
@@ -671,18 +695,20 @@ const auto=i=>{const s=R.seats[i];if(R.g=='21')return act(i,s.bot&&sum21(s.hand)
  if(s.bot&&minDrop(s.hand,R.tk).pts<=R.fk)return act(i,'knock');act(i,'drop',bestDrop(s.hand,R.tk).c)};
 const fromGuest=o=>{if(!R||!o||typeof o.id!='string'||o.id.length>20)return;let i=seatOf(o.id);
  if(o.t=='join'){const nm=clean(o.nm)||'Jugador';
-  if(i<0){const fresh={id:o.id,nm,on:true,w:0,hand:[],st:'',seen:Date.now()};
+  if(i<0){const fresh={id:o.id,nm,pub:rid(6),on:true,w:0,hand:[],st:'',seen:Date.now()};
    const same=R.seats.findIndex((s,j)=>j&&!s.bot&&!s.on&&s.nm==nm),bot=R.seats.findIndex(s=>s.bot);
    if(same>0)Object.assign(R.seats[same],{id:o.id,on:true,seen:Date.now()});
    else if(R.ph=='lobby'&&R.seats.length<4){R.seats.push(fresh);giveChar(R.seats.length-1,o.ch)}
-   else if(bot>0){Object.assign(R.seats[bot],{id:o.id,nm,on:true,bot:0,seen:Date.now()});giveChar(bot,o.ch)}
+   else if(bot>0){Object.assign(R.seats[bot],{id:o.id,nm,pub:rid(6),on:true,bot:0,seen:Date.now()});giveChar(bot,o.ch)}
    else return post('p/'+o.id,{err:R.ph=='lobby'||R.seats.length>3?'La sala ya está llena.':'La partida ya empezó. Pide que creen otra sala.'});
-   return bump({k:'join',i:seatOf(o.id)})}
-  const s=R.seats[i];s.seen=Date.now();if(!s.on){s.on=true;return cast()}if(o.f)post('p/'+o.id,view(i));return}
+   if(R.chat)post('p/'+o.id,{chats:R.chat});return bump({k:'join',i:seatOf(o.id)})}
+  const s=R.seats[i],nv=typeof o.vo=='string'?o.vo.slice(0,8):0,ch=(s.vo||0)!==nv||!!s.mu!=!!o.mu;s.seen=Date.now();s.vo=nv;s.mu=!!o.mu;if(o.f&&R.chat)post('p/'+o.id,{chats:R.chat});if(!s.on||ch){s.on=true;return cast()}if(o.f)post('p/'+o.id,view(i));return}
+ if(i>=0&&o.t=='chat'){R.seats[i].seen=Date.now();return relayChat(i,o.x)}
+ if(i>=0&&o.t=='rtc')return relayRtc(i,o.to,o.d);
  if(i<1)return;R.seats[i].seen=Date.now();
- if(o.t=='bye'){if(R.ph=='lobby')R.seats.splice(i,1);else Object.assign(R.seats[i],{bot:1,id:rid(8),on:true,bet:R.seats[i].bet??0});return bump({k:'bye'})}
+ if(o.t=='bye'){if(R.ph=='lobby')R.seats.splice(i,1);else Object.assign(R.seats[i],{bot:1,id:rid(8),vo:0,on:true,bet:R.seats[i].bet??0});return bump({k:'bye'})}
  if(o.t=='act'&&o.n===R.seats[i].hand.length)act(i,o.a,o.c)};
-const hostTick=()=>{const t=Date.now(),el=t-R.ts;let ch=0;R.seats.forEach((s,i)=>{if(i&&!s.bot&&s.on&&t-s.seen>14000){s.on=false;ch=1}});if(ch||t-cast0>4000)cast();
+const hostTick=()=>{const t=Date.now(),el=t-R.ts;let ch=0;R.seats.forEach((s,i)=>{if(i&&!s.bot&&s.on&&t-s.seen>14000){s.on=false;s.vo=0;ch=1}});if(ch||t-cast0>4000)cast();
  if(R.ph=='bet'){const i=R.seats.findIndex(s=>s.bet==null&&(t>R.dl||!s.on&&el>5000));return i>=0?putBet(i,0):placed()}
  if(R.ph=='end'&&t>R.dl)return nextHand();if(R.ph!='play')return;const late=t>R.dl;
  if(R.g=='21'){if(R.st=='mano'){if(el<1100*pace())return;if(R.seats.some(s=>s.st!='bust')&&sum21(R.mano).s<17){const c=pull();R.mano.push(c);return bump({k:'mano',c})}return score21()}
@@ -713,7 +739,7 @@ const netInfo=()=>{const m=me2(),host=nm(0);
 const netRender=()=>{if(!V)return;const m=me2(),G=V.g=='golpe',lob=V.ph=='lobby',mine=myTurn()&&Date.now()>pend;if(!m)return;
  $('net').className=lob?'wait'+(V.me?'':' host'):'';$('code').textContent=N.code;$('pot').textContent=lob||!V.pot?'':`Bote ${V.pot}`;const bt=V.ph=='bet';
  const n=V.seats.length;let h='';for(let k=1;k<4;k++){const j=lob?k-(k<=V.me?1:0):(V.me+k)%n,s=lob?V.seats[j]:k<n?V.seats[j]:null;
-  h+=s?`<div class="seat ${!lob&&(G?V.turn==j:V.st=='play'&&s.st=='play'&&V.ph=='play')?'turn':''} ${!lob&&V.win.includes(j)?'win':''} ${s.on?'':'off'}" data-j="${j}"><div class="t">${esc(s.nm)}</div>${lob?av(s.ch,'m'):`<div class="rw">${av(s.ch)}<div class="pts" role="img" aria-label="${s.w} puntos">${pts2(s.w,V.g)}</div></div><div class="mini">${bt?'':s.cards?s.cards.map(mini).join(''):'<span class="mc bk"></span>'.repeat(s.n)}</div>`}<small>${seatNote(s,j)}</small></div>`:lob?'<div class="seat free"><small>Asiento libre</small></div>':''}
+  h+=s?`<div class="seat ${!lob&&(G?V.turn==j:V.st=='play'&&s.st=='play'&&V.ph=='play')?'turn':''} ${!lob&&V.win.includes(j)?'win':''} ${s.on?'':'off'}" data-j="${j}" data-p="${s.pub}"><div class="t">${esc(s.nm)}</div>${lob?av(s.ch,'m'):`<div class="rw">${av(s.ch)}<div class="pts" role="img" aria-label="${s.w} puntos">${pts2(s.w,V.g)}</div></div><div class="mini">${bt?'':s.cards?s.cards.map(mini).join(''):'<span class="mc bk"></span>'.repeat(s.n)}</div>`}<small>${seatNote(s,j)}</small>${vstate(s)}${bubs[s.pub]?`<div class="bub">${esc(bubs[s.pub].x)}</div>`:''}</div>`:lob?'<div class="seat free"><small>Asiento libre</small></div>':''}
  $('seats').innerHTML=h;$('seats').style.gridTemplateColumns=lob?'':`repeat(${Math.max(1,n-1)},minmax(0,1fr))`;
  const d=mine&&V.st=='draw';
  $('nmid').innerHTML=lob?`<div class="lob"><b>${V.me?'Sala de':'Tu código para'} ${G?'Golpe':'21'}</b><button class="t" data-a="code" aria-label="Copiar el código ${N.code}">${N.code}</button><small>Tócalo para copiarlo</small></div>`:bt?`<div class="lob"><b>Bote de la partida</b><div class="t">${V.pot}</div><small>Quien gane 3 manos se lo lleva</small></div>`:G?`<figure><button class="pc back ${d?'use':''} ${rec=='mazo'?'rec':''}" id="nmazo" data-a="mazo" ${d?'':'disabled'} aria-label="Robar del mazo">${BACK}</button><figcaption>Mazo</figcaption></figure><figure>${V.top==null?'<div class="hole"></div>':face(V.top,`${d?'use':''} ${rec=='pozo'?'rec':''}`,'button',`id="npozo" data-a="pozo" ${d?'':'disabled'}`)}<figcaption>Pozo</figcaption></figure>`:`<div style="width:100%;text-align:center"><div id="manl">La Mano: ${V.hide?sum21(V.mano).s+' + ?':sum21(V.mano).s}</div><div class="hand" id="nman"></div></div>`;
@@ -733,13 +759,13 @@ const mark=()=>{if(!V||!N)return;const t=Date.now(),gone=!N.host&&t-heard>13000,
  if(gone||!N.cl.connected){N.lost=1;setInfo(N.cl.connected?`Se perdió la señal de <b>${nm(0)}</b>. Esperando a que vuelva…`:'Sin conexión. Reconectando…')}else if(N.lost){N.lost=0;setInfo(netInfo())}
  if(pend&&t>pend&&pend>1){pend=0;netRender()}};
 const fly=(e,from,dl=0)=>{if(!e||RM||!from)return;const [x,y]=mid(e);e.animate([{transform:`translate(${from[0]-x}px,${from[1]-y}px) scale(.55) rotate(-300deg)`,opacity:0},{transform:'none',opacity:1}],{duration:380*pace(),delay:dl,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})};
-const fromHost=o=>{if(!N||!o)return;if(o.err||o.end){const h=N.host;shut();title();if(!h){$('room').open||$('room').showModal();$('rmsg').textContent=o.err||'El anfitrión cerró la sala.'}return}
+const fromHost=o=>{if(!N||!o)return;if(o.chat)return V&&gotChat(o.chat);if(o.chats)return Array.isArray(o.chats)&&(V?o.chats.forEach(m=>gotChat(m,1)):N.ch0=o.chats);if(o.rtc)return onRtc(o.rtc.from,o.rtc.d);if(o.err||o.end){const h=N.host;shut();title();if(!h){$('room').open||$('room').showModal();$('rmsg').textContent=o.err||'El anfitrión cerró la sala.'}return}
  if(!Array.isArray(o.seats)||!o.seats[o.me])return;const old=V;if(old&&o.v<old.v)return;heard=Date.now();vend=heard+o.dl*1000;
  const isNew=!old||o.v>old.v||o.me!=old.me;V=o;if(!old){showNet();$('code').textContent=N.code;if(N.host)$('hname').value=clean(store.get('nombre'))}
- if(!isNew){if(JSON.stringify(old.seats)!=JSON.stringify(o.seats))netRender();netBet();return}
+ if(!isNew){if(JSON.stringify(old.seats)!=JSON.stringify(o.seats))netRender();netBet();syncVoice();return}
  pend=0;rec=null;const e=o.ev||{},pos=q=>{const x=document.querySelector(q);return x?mid(x):null};
  const from=e.k=='draw'?pos('#nmazo'):e.k=='pozo'?pos('#npozo'):e.k=='drop'?(e.i==o.me?pos(`#nmine [data-c="${e.c}"]`):pos(`.seat[data-j="${e.i}"]`)):null;
- if(e.k=='deal')sel=null;netRender();setInfo(netInfo());netBet();if(o.ph!='over')shutRep();else{clearTimeout(repAuto);repAuto=setTimeout(netRep,old?2800*Math.max(1,pace()):300)}if(!old)return;
+ if(e.k=='deal')sel=null;netRender();setInfo(netInfo());netBet();syncVoice();if(!old){(N.host?R.chat||[]:N.ch0||[]).forEach(m=>gotChat(m,1))}if(o.ph!='over')shutRep();else{clearTimeout(repAuto);repAuto=setTimeout(netRep,old?2800*Math.max(1,pace()):300)}if(!old)return;
  const own=c=>document.querySelector(`#nmine [data-c="${c}"]`),M=mid($('mano'));
  if(e.k=='deal'){[...$('nmine').children].forEach((c,i)=>{fly(c,M,i*90);setTimeout(()=>SFX.toss(),i*90)})}
  else if(e.k=='draw'||e.k=='pozo'){if(e.i==o.me)toss(e.c,from,0);else{SFX.toss();if(e.k=='pozo')burst(...(pos(`.seat[data-j="${e.i}"]`)||M),10,'mist')}}
@@ -777,12 +803,72 @@ $('repa').onclick=async e=>{const a=e.target.closest('button')?.dataset.r;if(!a)
  shutRep();if(a=='again'&&N?.host)NACT.again()};
 $('rep').addEventListener('cancel',e=>{e.preventDefault();shutRep();if(!N)title()});
 
+/* ---------- Chat y voz de la sala ----------
+   El chat pasa por el anfitrión, cifrado como el resto. La voz va directa entre los celulares (WebRTC);
+   el anfitrión solo entrega los datos para que se encuentren. */
+const MIC='<path d="M12 3A3 3 0 0 0 9 6V12A3 3 0 0 0 15 12V6A3 3 0 0 0 12 3ZM5 11V12A7 7 0 0 0 19 12V11M12 19V22"/>';
+const micSvg=(c,off)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${MIC}${off?'<path d="M3 3L21 21"/>':''}</svg>`;
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const QUICK=['¡Buena jugada!','Jajaja','¡Apúrate!','¡Revancha!','¡Qué suerte!','Ya vuelvo'];
+let vo=null,voBusy=false,unread=0,bubs={},lastC=0,seenC=0,vocal={};
+const chatOpen=()=>$('chat').classList.contains('open');
+const line=(h,c)=>{const l=$('clist'),d=document.createElement('div');d.className=c;d.innerHTML=h;l.append(d);while(l.children.length>80)l.firstChild.remove();l.scrollTop=l.scrollHeight};
+const sys=t=>line(t,'sys');
+const badge=()=>{$('nun').textContent=unread?Math.min(unread,99):''};
+const gotChat=(m,old)=>{if(!m||typeof m.x!='string'||!(m.n>seenC))return;seenC=m.n;const mine=m.p==me2()?.pub,x=esc(m.x.slice(0,140));line(mine?`<p>${x}</p>`:`${av(m.ch)}<p><b>${esc(clean(m.nm))}</b>${x}</p>`,'cm'+(mine?' me':''));if(old)return;
+ if(mine)say(m.x.slice(0,140));else{tone(740,0,.18);tone(980,.09,.2);if(!chatOpen()){unread++;badge();bubs[m.p]={x:m.x.length>70?m.x.slice(0,68)+'…':m.x,t:Date.now()+6000};netRender()}}};
+/* anfitrión: reparte el mensaje a todos */
+const relayChat=(i,x)=>{const s=R?.seats[i];if(!s)return;x=String(x??'').replace(/\s+/g,' ').trim().slice(0,140);const t=Date.now();if(!x||t-(s.ct||0)<350)return;s.ct=t;R.cn=(R.cn||0)+1;const m={n:R.cn,p:s.pub,nm:s.nm,ch:s.ch,x};(R.chat??=[]).push(m);if(R.chat.length>40)R.chat.shift();save();R.seats.forEach((q,j)=>j?!q.bot&&post('p/'+q.id,{chat:m}):gotChat(m))};
+const sendChat=x=>{x=x.trim();if(!x||!N||!V||Date.now()-lastC<350)return;lastC=Date.now();N.host?relayChat(0,x):post('h',{t:'chat',id:N.id,x})};
+const openChat=o=>{$('chat').classList.toggle('open',o);if(o){unread=0;bubs={};badge();netRender();$('clist').scrollTop=1e6;if(matchMedia('(min-width:1000px)').matches)$('cin').focus()}};
+
+/* Voz: cada par de jugadores abre una conexión directa */
+const hello=f=>post('h',{t:'join',id:N.id,nm:N.name,ch:myChar(),f:f?1:0,vo:vo?.tok||0,mu:!!vo?.mu});
+const tellVoice=()=>{if(!N)return;if(N.host){const s=R.seats[0];s.vo=vo?.tok||0;s.mu=!!vo?.mu;cast()}else{N.hi=Date.now();hello()}};
+const meter=st=>{try{const a=ac.createAnalyser();a.fftSize=512;ac.createMediaStreamSource(st).connect(a);return a}catch{return null}};
+const loud=a=>{if(!a)return false;const d=new Uint8Array(a.fftSize);a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));return m>9};
+const drop=p=>{const c=vo?.pcs.get(p);if(!c)return;vo.pcs.delete(p);c.pc.onconnectionstatechange=null;c.pc.close();if(c.au){c.au.srcObject=null;c.au.remove()}};
+const mkPeer=(p,tok,tries)=>{drop(p);const pc=new RTCPeerConnection({iceServers:ICE}),c={pc,tok,t:Date.now(),tries,ok:false};vo.pcs.set(p,c);for(const k of vo.st.getTracks())pc.addTrack(k,vo.st);
+ pc.ontrack=e=>{if(c.au)return;const a=c.au=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=e.streams[0]||new MediaStream([e.track]);document.body.append(a);a.play().catch(()=>addEventListener('pointerdown',()=>a.play().catch(()=>{}),{once:true}));c.an=meter(a.srcObject)};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s=='connected'){c.ok=true;c.bad=false}else if(s=='failed'){c.ok=false;c.bad=true;c.t=Date.now()}else if(s=='disconnected')c.ok=false;drawVoice()};return c};
+const ready=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();const t=setTimeout(r,2500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState=='complete'){clearTimeout(t);r()}}});
+const rtcTo=(to,d)=>{if(N.host)relayRtc(0,to,d);else post('h',{t:'rtc',id:N.id,to,d})};
+const relayRtc=(i,to,d)=>{const f=R?.seats[i],j=R?.seats.findIndex(s=>s.pub===to);if(!f||j<0||!d||typeof d.s!='string'||d.s.length>20000)return;const m={k:d.k=='o'?'o':'a',s:d.s,a:String(d.a).slice(0,8),b:String(d.b).slice(0,8)};j==0?onRtc(f.pub,m):post('p/'+R.seats[j].id,{rtc:{from:f.pub,d:m}})};
+const callPeer=async(p,tok,tries=0)=>{const me=vo,c=mkPeer(p,tok,tries);try{await c.pc.setLocalDescription(await c.pc.createOffer());await ready(c.pc);if(vo==me&&me.pcs.get(p)==c)rtcTo(p,{k:'o',s:c.pc.localDescription.sdp,a:me.tok,b:tok})}catch{c.bad=true}};
+const onRtc=async(p,d)=>{if(!vo||!d||d.b!==vo.tok)return;const me=vo;try{if(d.k=='o'){const c=mkPeer(p,d.a,0);await c.pc.setRemoteDescription({type:'offer',sdp:d.s});await c.pc.setLocalDescription(await c.pc.createAnswer());await ready(c.pc);if(vo==me&&me.pcs.get(p)==c)rtcTo(p,{k:'a',s:c.pc.localDescription.sdp,a:me.tok,b:d.a})}
+  else{const c=me.pcs.get(p);if(c&&c.tok===d.a&&c.pc.signalingState=='have-local-offer')await c.pc.setRemoteDescription({type:'answer',sdp:d.s})}}catch{}};
+const syncVoice=()=>{if(!V||!N)return;const m=me2();for(const s of V.seats)if(s!==m&&!s.bot&&!!vocal[s.pub]!=!!s.vo){if(s.pub in vocal||s.vo)sys(`${esc(s.nm)} ${s.vo?'entró a':'salió de'} la voz.`);vocal[s.pub]=!!s.vo}
+ if(vo&&m.vo===vo.tok){const on=new Map(V.seats.filter(s=>s!==m&&s.vo&&!s.bot).map(s=>[s.pub,s.vo]));for(const [p,c] of [...vo.pcs])if(!on.has(p)||on.get(p)!==c.tok)drop(p);for(const [p,tok] of on)if(!vo.pcs.has(p)&&m.pub<p)callPeer(p,tok)}drawVoice()};
+const watchVoice=()=>{if(!vo||!V)return;const t=Date.now(),m=me2();for(const [p,c] of [...vo.pcs])if(!c.ok&&t-c.t>(c.bad?2500:14000)){c.bad=true;if(m.pub<p&&c.tries<3)callPeer(p,c.tok,c.tries+1);else c.t=t}
+ for(const s of V.seats){const a=s===m?(vo.mu?null:vo.an):vo.pcs.get(s.pub)?.an,e=document.querySelector(s===m?'#nav .av':`.seat[data-p="${s.pub}"] .av`);e?.classList.toggle('sp',!s.mu&&loud(a))}};
+const vstate=s=>{if(!s.vo||s.bot)return'';const c=vo?.pcs.get(s.pub),k=!vo?'#cdbce6':c?.ok?'#5dff9b':c?.bad?'#ff5a72':'#e0ad4c';return `<span class="vi" title="${s.mu?'Micrófono apagado':'En la voz'}">${micSvg(k,s.mu)}</span>`};
+const vol=()=>mute?0:vo?.13:.5;
+const drawVoice=()=>{if(!V)return;const m=me2(),oth=V.seats.filter(s=>s!==m&&s.vo&&!s.bot),b=$('nmic');b.className='ico'+(vo?vo.mu?' mu':' on':oth.length?' call':'');b.innerHTML=micSvg(vo&&!vo.mu?'#0a0610':'#f1e8d2',!vo||vo.mu);b.setAttribute('aria-label',vo?vo.mu?'Activar micrófono':'Silenciar micrófono':'Hablar con la sala');
+ const ok=vo?oth.filter(s=>vo.pcs.get(s.pub)?.ok).length:0,bad=vo?oth.filter(s=>vo.pcs.get(s.pub)?.bad&&vo.pcs.get(s.pub).tries>2||vo.pcs.get(s.pub)?.bad&&m.pub>s.pub):[];
+ $('vst').textContent=!vo?oth.length?`En la voz: ${list(oth.map(s=>s.nm))}`:'Voz apagada':bad.length?`Sin voz con ${list(bad.map(s=>s.nm))}. Prueben con el mismo WiFi.`:!oth.length?'Esperando a que alguien más entre a la voz':ok<oth.length?'Conectando la voz…':vo.mu?'Estás en silencio':'Te escuchan';
+ $('vbt').textContent=vo?'Salir de la voz':'Entrar a la voz';$('vbt').className='btn'+(vo?' ghost':'');$('vbt').disabled=voBusy;
+ for(const s of V.seats){const e=document.querySelector(`.seat[data-p="${s.pub}"]`);if(!e)continue;e.querySelector('.vi')?.remove();e.insertAdjacentHTML('beforeend',vstate(s))}};
+const voiceOn=async()=>{if(vo||voBusy||!N)return;if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){sys('Este navegador no permite usar la voz. Usa el chat.');openChat(true);return}
+ const n=N;voBusy=true;drawVoice();setInfo('Permite el uso del micrófono para hablar con la sala.');let st=null;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch{}
+ voBusy=false;if(N!=n||!V){st?.getTracks().forEach(k=>k.stop());return}
+ if(!st){setInfo('No pude usar el micrófono. Dale permiso en el candado de la barra del navegador.');return drawVoice()}
+ audio();vo={tok:rid(6),st,mu:false,pcs:new Map(),an:meter(st)};if(mg)mg.gain.value=vol();tellVoice();drawVoice();setInfo('Estás en la voz. Toca el micrófono para silenciarte.');setTimeout(()=>{if(N==n&&V)setInfo(netInfo())},4000)};
+const voiceOff=quiet=>{if(!vo)return;for(const p of [...vo.pcs.keys()])drop(p);vo.st.getTracks().forEach(k=>k.stop());vo=null;if(mg)mg.gain.value=vol();if(!quiet){tellVoice();drawVoice()}};
+const chatEnd=()=>{voiceOff(true);unread=0;bubs={};seenC=0;vocal={};badge();$('clist').innerHTML='';$('chat').classList.remove('open')};
+$('quick').innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join('');
+$('quick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.textContent)};
+$('cform').onsubmit=e=>{e.preventDefault();sendChat($('cin').value);$('cin').value=''};
+$('nchat').onclick=()=>openChat(!chatOpen());$('cx').onclick=()=>openChat(false);
+$('vbt').onclick=()=>vo?voiceOff():voiceOn();
+$('nmic').onclick=()=>{if(!vo)return voiceOn();vo.mu=!vo.mu;vo.st.getAudioTracks().forEach(k=>k.enabled=!vo.mu);tellVoice();drawVoice()};
+setInterval(()=>{if(!V||!N)return;watchVoice();const t=Date.now();for(const p in bubs)if(bubs[p].t<t){delete bubs[p];document.querySelector(`.seat[data-p="${p}"] .bub`)?.remove()}},200);
+
 /* ----- Botones de la mesa ----- */
 const netBet=()=>{if(V?.ph!='bet'||me2().bet!=null){if(V&&$('bet').open)shutBet();return}if($('bet').open||Date.now()<pend)return;
  askBet('Cada uno pone lo que quiera. Quien gane 3 manos se lleva todo el bote.',n=>{if(!N)return;if(N.host)return act(0,'bet',n);pend=Date.now()+2500;post('h',{t:'act',id:N.id,a:'bet',c:n,n:0})},()=>{leave=Date.now();$('nout').onclick()})};
 const doAct=(a,c)=>{if(a=='bet')return netBet();if(!V||!myTurn()||Date.now()<pend)return;sel=rec=null;if(N.host)return act(0,a,c);pend=Date.now()+2500;post('h',{t:'act',id:N.id,a,c,n:me2().cards.length});netRender()};
 const NACT={rep(){netRep()},go(){askAll()},next(){if(R.ph=='end')nextHand()},again(){NACT.go()},swap(){R.g=R.g=='21'?'golpe':'21';NACT.go()},
- bots(){let k=0;while(R.seats.length<4){R.seats.push({id:rid(8),nm:'Sombra '+(++k),bot:1,on:true,w:0,hand:[],st:'',seen:0});R.seats.at(-1).ch=pick(CK.filter(x=>!R.seats.some(q=>q.ch==x)))}bump({k:'join'})},nobots(){R.seats=R.seats.filter(s=>!s.bot);bump({k:'bye'})},
+ bots(){let k=0;while(R.seats.length<4){R.seats.push({id:rid(8),pub:rid(6),nm:'Sombra '+(++k),bot:1,on:true,w:0,hand:[],st:'',seen:0});R.seats.at(-1).ch=pick(CK.filter(x=>!R.seats.some(q=>q.ch==x)))}bump({k:'join'})},nobots(){R.seats=R.seats.filter(s=>!s.bot);bump({k:'bye'})},
  game(){R.g=R.g=='21'?'golpe':'21';store.set('mesa',R.g);bump({k:'game'})},
  async code(){try{await navigator.clipboard.writeText(N.code);setInfo(`Código <b>${N.code}</b> copiado.`)}catch{setInfo(`Tu código es <b>${N.code}</b>.`)}},
  async copy(){try{await navigator.clipboard.writeText(link());setInfo('Enlace copiado. Pégalo en el chat de tus amigos.')}catch{setInfo(`Copia este enlace: ${esc(link())}`)}},
@@ -795,7 +881,7 @@ $('nsnd').onclick=()=>$('snd').onclick();
 $('nhlp').onclick=()=>help(V?.g||'golpe',V?.g=='21'?'<p><b>En la mesa de amigos:</b> todos juegan a la vez contra la Mano. Cada uno que le gana suma un punto.</p>':'<p><b>En la mesa de amigos:</b> juegan por turnos. Al golpear gana quien tenga menos sueltas; si otro empata contigo, gana él.</p>');
 $('nout').onclick=()=>{if(Date.now()-leave>4000){leave=Date.now();return setInfo(N.host?'Si sales, la sala se cierra para todos. <b>Toca la X otra vez</b> para salir.':'<b>Toca la X otra vez</b> para salir de la sala.')}
  if(N.host)R.seats.forEach((s,i)=>i&&!s.bot&&post('p/'+s.id,{end:1}));else post('h',{t:'bye',id:N.id});setTimeout(()=>{shut();title()},250)};
-setInterval(()=>{if(!N)return;if(N.host&&R)hostTick();else if(!N.host&&Date.now()-(N.hi||0)>4000){N.hi=Date.now();post('h',{t:'join',id:N.id,nm:N.name,f:Date.now()-heard>5000})}mark()},400);
+setInterval(()=>{if(!N)return;if(N.host&&R)hostTick();else if(!N.host&&Date.now()-(N.hi||0)>4000){N.hi=Date.now();hello(Date.now()-heard>5000)}mark()},400);
 document.addEventListener('visibilitychange',()=>{if(N&&!document.hidden){awake();N.hi=0}});
 
 /* ----- Crear, entrar y volver tras recargar ----- */
@@ -808,11 +894,11 @@ const lib=async()=>{try{await loadLib();return true}catch{rmsg('El código se ge
 const getName=()=>{const n=clean($('rname').value);if(!n){rmsg('Escribe tu nombre primero.');$('rname').focus()}else store.set('nombre',n);return n};
 const create=(g,old)=>guard(async()=>{const nm=old?old.name:clean(store.get('nombre'))||'Anfitrión';audio();rmsg('Generando tu código…');if(!await lib())return;
  try{const {cl,b}=old?{cl:await dial(BROKERS['ABC'.indexOf(old.code[0])]),b:0}:await dialAny();
-  const id=old?old.id:rid(12);await openRoom(old?old.code:'ABC'[b]+rid(4),id,nm,true,cl);R=old?old.R:newRoom(g,id,nm);if(old){R.ts=Date.now();clock(TT[R.g]);R.seats.forEach(s=>s.seen=Date.now())}V=null;save();cast();rmsg('')}catch{rmsg('No hay conexión con el servicio de salas. Revisa tu internet e inténtalo otra vez.')}});
+  const id=old?old.id:rid(12);await openRoom(old?old.code:'ABC'[b]+rid(4),id,nm,true,cl);R=old?old.R:newRoom(g,id,nm);if(old){R.ts=Date.now();clock(TT[R.g]);R.seats.forEach(s=>{s.seen=Date.now();s.pub??=rid(6)});R.seats[0].vo=0}V=null;save();cast();rmsg('')}catch{rmsg('No hay conexión con el servicio de salas. Revisa tu internet e inténtalo otra vez.')}});
 const join=(code,old)=>guard(async()=>{const nm=old?old.name:getName();if(!nm)return;code=code.toUpperCase().trim();if(!/^[ABC][A-Z0-9]{4}$/.test(code))return rmsg('El código tiene 5 letras o números. Revísalo.');audio();rmsg('Buscando la sala…');if(!await lib())return;
  let cl;try{cl=await dial(BROKERS['ABC'.indexOf(code[0])])}catch{return rmsg('No hay conexión con el servicio de salas. Revisa tu internet e inténtalo otra vez.')}
  const id=old?old.id:rid(12);V=null;await openRoom(code,id,nm,false,cl);const n=N;sess.set({code,id,name:nm});
- for(let k=0;k<5&&N==n&&!V;k++){post('h',{t:'join',id,nm,f:1,ch:myChar()});n.hi=Date.now();for(let w=0;w<10&&N==n&&!V;w++)await new Promise(r=>setTimeout(r,200))}
+ for(let k=0;k<5&&N==n&&!V;k++){hello(1);n.hi=Date.now();for(let w=0;w<10&&N==n&&!V;w++)await new Promise(r=>setTimeout(r,200))}
  if(N==n&&!V){shut();rmsg('No encontré esa sala. Revisa el código y que quien la creó tenga el juego abierto.')}else if(V)rmsg('')});
 $('rjoin').onclick=()=>join($('rcode').value);$('rcode').onkeydown=$('rname').onkeydown=e=>{if(e.key=='Enter'&&$('rcode').value)join($('rcode').value)};
 $('rcls').onclick=()=>$('room').close();
