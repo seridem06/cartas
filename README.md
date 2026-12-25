@@ -6,8 +6,10 @@ Juegos de cartas **21** y **Golpe** contra una mano de sombras, con estética de
 
 ## Juegos
 
-- **21:** acércate a 21 sin pasarte. Gana quien llegue a 5 manos.
+- **21:** acércate a 21 sin pasarte. Gana la partida quien llegue a 3 manos.
 - **Golpe:** 7 cartas. Roba una, bota una con doble clic, y arma ternas y escaleras. Puedes golpear después de robar: ganas la mano si tus cartas sueltas suman menos que las de la Mano. Gana quien llegue a 3 manos.
+
+Antes de repartir, cada jugador apuesta «almas», que son fichas del juego y no dinero real. Quien gana la partida se lleva el bote.
 
 ## Con amigos
 

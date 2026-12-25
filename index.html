@@ -132,7 +132,7 @@ body.title #game,body.title #net{visibility:hidden}
   <div class="hand" id="riv" aria-label="Cartas de la Mano"></div>
   <div id="mid"></div>
   <div class="gap b"></div>
-  <div class="bar me"><div class="who t">Tú <span class="pts" id="mw" role="img"></span></div><span class="sum" id="ms"></span></div>
+  <div class="bar me"><div class="who t">Tú <span class="pts" id="mw" role="img"></span></div><span id="spot"></span><span class="sum" id="ms"></span></div>
   <div class="hand" id="mine" aria-label="Tus cartas"></div>
   <div id="info" aria-live="polite"></div>
   <div id="acts"></div>
@@ -160,8 +160,10 @@ body.title #game,body.title #net{visibility:hidden}
 #nacts{flex-wrap:wrap}a.btn{display:grid;place-items:center;text-decoration:none}
 .pick .fr{background:#8d52d2;color:#fff}.pick .dark{background:#1d1030;border-color:#8d52d2}.pick .fr .t{font-size:32px}@media(max-width:899px){.pick .fr .t{font-size:25px;white-space:nowrap}.pick button{padding:10px 12px;gap:3px}}
 #room label{display:block;font-weight:700;margin:12px 0 4px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.chip{min-height:58px;border:4px dashed var(--ink);border-radius:50px;background:var(--gold);color:var(--ink);font:800 21px "Alegreya Sans",sans-serif}.chip.on{background:var(--fire);box-shadow:0 0 0 3px var(--bone)}
+#bet label{display:block;font-weight:700;margin:14px 0 4px}#pot,#spot{white-space:nowrap;font-weight:800;color:var(--gold);text-shadow:0 0 5px var(--ink),0 0 5px var(--ink)}
 #hbox{display:none}#net.wait.host #hbox{display:flex;align-items:center;gap:10px;font-weight:700}#hbox input{max-width:190px}
-#room input,#hbox input{width:100%;min-height:46px;font:700 18px "Alegreya Sans",sans-serif;padding:0 12px;border:2px solid var(--mist);border-radius:6px;background:#0a0610;color:var(--bone);user-select:text;-webkit-user-select:text}
+#room input,#hbox input,#bet input{width:100%;min-height:46px;font:700 18px "Alegreya Sans",sans-serif;padding:0 12px;border:2px solid var(--mist);border-radius:6px;background:#0a0610;color:var(--bone);user-select:text;-webkit-user-select:text}
 #rcode{text-transform:uppercase;letter-spacing:4px}
 .two{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.two .btn{flex:1}
 #room.solo #rform,#room.solo #rjoin{display:none}
@@ -172,7 +174,7 @@ body.title #game,body.title #net{visibility:hidden}
 </style>
 <main id="net">
   <div class="bar">
-    <div class="who t">Sala <span id="code"></span></div>
+    <div class="who t">Sala <span id="code"></span></div><span id="pot"></span>
     <div style="display:flex;gap:8px"><button class="ico" id="nsnd" aria-label="Sonido"></button><button class="ico t" id="nhlp" aria-label="Cómo se juega">?</button><button class="ico" id="nout" aria-label="Salir de la sala"><svg viewBox="0 0 24 24" fill="none" stroke="#f1e8d2" stroke-width="3" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
   </div>
   <div id="seats"></div>
@@ -224,6 +226,14 @@ dialog ol{padding-left:22px;margin:12px 0 16px}dialog li{margin:7px 0}
   </div>
   <div id="rec"></div>
 </div></section>
+<dialog id="bet" aria-labelledby="bt">
+  <h2 id="bt">¿Cuánto apuestas?</h2>
+  <p id="bp" style="margin:6px 0 12px"></p>
+  <div class="chips"><button class="chip" data-v="5">5</button><button class="chip" data-v="10">10</button><button class="chip" data-v="20">20</button><button class="chip" data-v="50">50</button></div>
+  <label for="bv">Otra cantidad</label><input id="bv" type="number" inputmode="numeric" min="1" max="999" step="1" value="10">
+  <div class="two"><button class="btn" id="bok">Apostar 10</button><button class="btn ghost" id="bno">Salir</button></div>
+  <p style="margin:12px 0 0;font-size:15px">Las almas son fichas del juego, no dinero real.</p>
+</dialog>
 <dialog id="help" aria-labelledby="ht"><h2 id="ht"></h2><div id="hb"></div><button class="btn" id="cls">Entendido</button></dialog>
 
 <script>
@@ -373,7 +383,7 @@ const bestDrop=(h,no)=>{let b=null;for(const c of h){if(c==no)continue;const e=b
 const wants=(h,t)=>{const e=bestDrop([...h,t],t),r=[...h,t].filter(x=>x!=e.c);return e.pts<=KNOCK||best(r).groups.flat().includes(t)&&e.pts<best(h).pts};
 /* Mejor carta para botar si se golpea ya: deja el menor puntaje suelto */
 const minDrop=(h,no)=>{let b=null;for(const c of h){if(c==no)continue;const p=best(h.filter(x=>x!=c)).pts;if(!b||p<b.pts)b={c,pts:p}}return b};
-const KNOCK=5,GOOD=25,GOAL={'21':5,golpe:3};
+const KNOCK=5,GOOD=25,GOAL={'21':3,golpe:3};
 
 /* ---------- Mesa ---------- */
 let S=null,busy=false,run=0,sel=null,rec=null;
@@ -385,7 +395,7 @@ const flame=on=>`<svg viewBox="0 0 20 26"><path d="M10 1C12 8 18 10 18 17A8 8 0 
 const row=(id,h,fn)=>{const e=$(id),n=h.length;e.style.cssText=`--n:${Math.max(n,1)};--d:${Math.max(1,n-1)}`;e.innerHTML=h.map(fn).join('')};
 const grouped=(id,h,use)=>{const b=best(h),o=[...b.groups.flat(),...b.loose],st=new Set();let k=0;for(const g of b.groups){k+=g.length;st.add(k)}const G=new Set(b.groups.flat());
  row(id,o,(c,i)=>face(c,`${G.has(c)?'g':''} ${st.has(i)?'cut':''} ${use?'use':''} ${c==sel?'sel':''} ${rec==c?'rec':''}`,use?'button':'span'));$(id).style.setProperty('--k',[...st].filter(i=>i<o.length).length)};
-const render=()=>{const G=S.g=='golpe',end=S.ph=='end';$('game').className=G?'':'g21';
+const render=()=>{const G=S.g=='golpe',end=S.ph=='end';$('spot').textContent=S.bet?`Bote ${S.bet*2}`:'';$('game').className=G?'':'g21';
  for(const [id,i] of [['mw',0],['fw',1]]){$(id).innerHTML=Array.from({length:GOAL[S.g]},(_,k)=>flame(k<S.w[i])).join('');$(id).setAttribute('aria-label',`${S.w[i]} de ${GOAL[S.g]} manos ganadas`)}
  if(G){grouped('mine',S.me,S.ph=='drop'&&!busy);if(end)grouped('riv',S.riv);else row('riv',S.riv,c=>back(c));
   $('ms').textContent=S.me.length?`Sueltas: ${best(S.me.length>7?S.me.filter(c=>c!=minDrop(S.me,S.tk).c):S.me).pts}`:'';$('fs').textContent=end?`Sueltas: ${best(S.riv).pts}`:'';
@@ -451,15 +461,28 @@ const ACT={
  async knock(){if(S.ph!='drop')return;const me=run,c=minDrop(S.me,S.tk).c;const f=mid(document.querySelector(`#mine [data-c="${c}"]`));busy=true;rec=null;await throwC(S.me,c,f);SFX.hit();shout('¡Golpe!','');if(!RM)$('game').animate([{transform:'none'},{transform:'translateY(12px)'},{transform:'translateY(-6px)'},{transform:'none'}],{duration:260});await wait(1200);if(me==run)showdown(0)},
  next(){Math.max(...S.w)>=GOAL[S.g]?finish():deal()},
  tip(){const t=advise(S.g,S.me,S.g=='21'?sum21(S.riv.slice(0,1)).s:0,S.ph,S.tk,S.pozo.at(-1));rec=t.rec;if(typeof rec=='number')sel=rec;render();info(t.msg)}};
-const finish=()=>{const win=S.w[0]>S.w[1],r=store.get('rec2')||{w:0,l:0};win?r.w++:r.l++;store.set('rec2',r);cackle(win);
- $('vt').textContent=win?'La Mano se deshace':'El Abismo te reclama';$('vp').textContent=`${win?'Ganaste':'Perdiste'} ${S.w[0]} a ${S.w[1]} en ${S.g=='21'?'21':'Golpe'}. ¿Otra partida?`;title();burst(W/2,H/2,90,win?'gold':'blood',10,.4)};
-const title=()=>{run++;S=null;document.body.classList.add('title');$('game').inert=true;$('veil').inert=false;const r=store.get('rec2');$('rec').textContent=r?`Partidas ganadas ${r.w}, perdidas ${r.l}`:''};
+const finish=()=>{const win=S.w[0]>S.w[1],r=store.get('rec2')||{w:0,l:0};win?r.w++:r.l++;store.set('rec2',r);const bt=S.bet||0,sal=(store.get('saldo')||0)+(win?bt:-bt);store.set('saldo',sal);cackle(win);
+ $('vt').textContent=win?'La Mano se deshace':'El Abismo te reclama';$('vp').textContent=`${win?'Ganaste':'Perdiste'} ${S.w[0]} a ${S.w[1]} en ${S.g=='21'?'21':'Golpe'}${bt?win?` y te llevas el bote de ${souls(bt*2)}`:` y la Mano se queda con tus ${souls(bt)}`:''}. ¿Otra partida?`;title();burst(W/2,H/2,90,win?'gold':'blood',10,.4)};
+const title=()=>{run++;S=null;document.body.classList.add('title');$('game').inert=true;$('veil').inert=false;const r=store.get('rec2');$('rec').textContent=r?`Partidas ganadas ${r.w}, perdidas ${r.l}. Saldo: ${sgn(store.get('saldo')||0)} almas`:''};
 const enter=()=>{document.body.classList.remove('title');$('game').inert=false;$('veil').inert=true};
-const HELP={'21':()=>['Cómo se juega 21',`<ol><li>Recibes 2 cartas. Suma sus valores: J, Q y K valen 10, el As vale 1 u 11.</li><li><b>Pide carta</b> para acercarte a 21. Si te pasas, pierdes.</li><li><b>Plántate</b> cuando te guste tu suma. La Mano pide hasta tener 17 o más.</li><li>Gana la mano quien quede más cerca de 21. Con 5 manos ganas la partida.</li></ol><div class="ex"><div>${face(0)}${face(50)}</div><p>As + Q = 21.<br>La mejor jugada.</p></div>`],
+const HELP={'21':()=>['Cómo se juega 21',`<ol><li>Recibes 2 cartas. Suma sus valores: J, Q y K valen 10, el As vale 1 u 11.</li><li><b>Pide carta</b> para acercarte a 21. Si te pasas, pierdes.</li><li><b>Plántate</b> cuando te guste tu suma. La Mano pide hasta tener 17 o más.</li><li>Gana la mano quien quede más cerca de 21. Con 3 manos ganas la partida y te llevas el bote.</li></ol><div class="ex"><div>${face(0)}${face(50)}</div><p>As + Q = 21.<br>La mejor jugada.</p></div>`],
 golpe:()=>['Cómo se juega Golpe',`<ol><li>Tienes 7 cartas. En tu turno <b>robas una</b> (del mazo o del pozo) y <b>botas una</b> con doble clic.</li><li>Busca juntar ternas y escaleras. El juego las ordena y las marca en verde.</li><li>Las cartas sin juego son <b>sueltas</b> y suman puntos: J, Q y K valen 10, el As vale 1.</li><li>Después de robar puedes <b>golpear cuando quieras</b>. Se comparan las sueltas: ganas si tienes menos que la Mano; si no, gana ella. La Mano también puede golpear.</li></ol><div class="ex"><section><p>Terna: mismo número</p><div>${face(6)}${face(19)}${face(45)}</div></section><section><p>Escalera: seguidas, mismo palo</p><div>${face(16)}${face(17)}${face(18)}</div></section></div>`]};
 const help=(g,more='')=>{const [t,b]=HELP[g]();$('ht').textContent=t;$('hb').innerHTML=b+more;$('help').showModal();$('cls').focus();$('help').scrollTop=0};
 let after=null;
-const start=g=>{audio();S={g,w:[0,0],me:[],riv:[],pozo:[],deck:[],n:0,ph:'deal'};busy=true;enter();render();info('');if(store.get('saw'+g))deal();else{after=deal;help(g)}};
+/* Apuestas en almas (fichas del juego) */
+let betCb=null;
+const sgn=n=>(n>0?'+':'')+n,souls=n=>`${n} ${n==1?'alma':'almas'}`;
+const betVal=()=>{const n=Math.floor(+$('bv').value);return n>=1&&n<=999?n:0};
+const drawBet=()=>{const n=betVal();$('bok').textContent=n?`Apostar ${n}`:'De 1 a 999';$('bok').disabled=!n;for(const c of document.querySelectorAll('.chip'))c.classList.toggle('on',+c.dataset.v==n)};
+const askBet=(txt,ok,no)=>{betCb={ok,no};$('bp').textContent=txt;$('bv').value=Math.min(999,store.get('apuesta')||10);drawBet();$('bet').open||$('bet').showModal();$('bok').focus()};
+const shutBet=()=>{betCb=null;if($('bet').open)$('bet').close()};
+document.querySelector('.chips').onclick=e=>{const c=e.target.closest('.chip');if(c){$('bv').value=c.dataset.v;drawBet()}};
+$('bv').oninput=drawBet;$('bv').onkeydown=e=>{if(e.key=='Enter')$('bok').click()};
+$('bet').addEventListener('cancel',e=>e.preventDefault());
+$('bok').onclick=()=>{const n=betVal(),f=betCb;if(!n||!f)return;store.set('apuesta',n);shutBet();SFX.zod();f.ok(n)};
+$('bno').onclick=()=>{const f=betCb;shutBet();f?.no()};
+const stake=()=>askBet('La Mano pone lo mismo que tú. Quien gane 3 manos se lleva todo el bote.',n=>{S.bet=n;deal()},()=>title());
+const start=g=>{audio();S={g,w:[0,0],me:[],riv:[],pozo:[],deck:[],n:0,ph:'deal'};busy=true;enter();render();info('');if(store.get('saw'+g))stake();else{after=stake;help(g)}};
 
 /* ---------- Entrada ---------- */
 document.querySelector('.pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.g?start(b.dataset.g):b.id=='friends'?quick():openLobby()};
@@ -497,7 +520,7 @@ const openRoom=async(code,id,name,host,cl)=>{const key=await crypto.subtle.impor
  const me=N={cl,code,id,name,host,key,base};heard=Date.now();
  cl.on('message',async(_,p)=>{try{const [a,b]=D8.decode(p).split('.'),o=JSON.parse(D8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},key,un64(b))));if(N==me)host?fromGuest(o):fromHost(o)}catch{}});
  await new Promise(r=>cl.subscribe(base+(host?'h':'p/'+id),()=>r()))};
-const shut=()=>{const n=N;N=R=V=null;sess.set(null);if(n)setTimeout(()=>n.cl.end(),400);lock?.release?.().catch(()=>{});lock=null;document.body.classList.remove('net')};
+const shut=()=>{shutBet();const n=N;N=R=V=null;sess.set(null);if(n)setTimeout(()=>n.cl.end(),400);lock?.release?.().catch(()=>{});lock=null;document.body.classList.remove('net')};
 const awake=async()=>{try{if(N&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const showNet=()=>{audio();run++;S=null;busy=false;sel=rec=null;for(const i of ['mine','riv','mid'])$(i).innerHTML='';enter();document.body.classList.add('net');if($('room').open)$('room').close();awake()};
 
@@ -507,7 +530,7 @@ const save=()=>N?.host&&sess.set({host:1,code:N.code,id:N.id,name:N.name,R});
 const view=i=>{const open=R.ph=='end'||R.ph=='over',e=R.ev&&{...R.ev};if(e&&e.k=='draw'&&e.i!=i)delete e.c;const h=R.mano||[];
  return{v:R.v,g:R.g,ph:R.ph,st:R.st,me:i,turn:R.turn,tk:R.turn==i?R.tk:null,top:R.pozo.at(-1)??null,dl:Math.max(0,Math.ceil((R.dl-Date.now())/1000)),ev:e,win:R.win,
   mano:R.g=='21'?(R.st=='play'&&!open?h.slice(0,1):h):[],hide:R.g=='21'&&R.st=='play'&&!open,
-  seats:R.seats.map((s,j)=>({nm:s.nm,bot:!!s.bot,on:s.on,w:s.w,st:s.st,n:s.hand.length,cards:j==i||R.g=='21'||open?s.hand:null}))}};
+  seats:R.seats.map((s,j)=>({nm:s.nm,bot:!!s.bot,on:s.on,w:s.w,st:s.st,n:s.hand.length,cards:j==i||R.g=='21'||open?s.hand:null,bet:s.bet??null,sal:s.sal||0})),pot:R.pot||0}};
 const cast=()=>{if(!R)return;cast0=Date.now();R.seats.forEach((s,i)=>{if(i==0)fromHost(view(0));else if(!s.bot)post('p/'+s.id,view(i))})};
 const bump=ev=>{R.v++;R.ev=ev;R.ts=Date.now();save();cast()};
 const pull=()=>{if(!R.deck.length){const t=R.pozo.pop();R.deck=shuf(R.pozo);R.pozo=t==null?[]:[t]}return R.deck.pop()};
@@ -518,10 +541,15 @@ const nextHand=()=>{R.deck=shuf([...Array(52).keys()]);R.pozo=[];R.mano=[];R.win
  else{R.pozo=[R.deck.pop()];R.turn=R.n%R.seats.length;R.st='draw';R.fk=10+rnd(11)}
  R.n++;clock(TT[R.g]+4);bump({k:'deal'});if(R.g=='21')closing()};
 const closing=()=>{if(R.st=='play'&&!R.seats.some(s=>s.st=='play')){R.st='mano';bump({k:'mano'})}};
-const award=(win,ev)=>{for(const i of win)R.seats[i].w++;R.win=win;R.turn=-1;const top=Math.max(...R.seats.map(s=>s.w));R.ph=top>=GOAL[R.g]?'over':'end';if(R.ph=='over')R.win=R.seats.flatMap((s,i)=>s.w==top?[i]:[]);clock(15);bump({...ev,hw:win})};
+const award=(win,ev)=>{for(const i of win)R.seats[i].w++;R.win=win;R.turn=-1;const top=Math.max(...R.seats.map(s=>s.w));R.ph=top>=GOAL[R.g]?'over':'end';if(R.ph=='over'){R.win=R.seats.flatMap((s,i)=>s.w==top?[i]:[]);payOut()}clock(15);bump({...ev,hw:win})};
 const score21=()=>{const f=sum21(R.mano).s,fn=f==21&&R.mano.length==2;award(R.seats.flatMap((s,i)=>{const m=sum21(s.hand).s,nat=m==21&&s.hand.length==2;return m<=21&&(nat?!fn:f>21||!fn&&m>f)?[i]:[]}),{k:'end'})};
 const knockBy=i=>{const p=R.seats.map(s=>best(s.hand).pts),o=Math.min(...p.filter((_,j)=>j!=i));let w=i;if(p[i]!=0&&p[i]>=o){const n=p.length;for(let d=1;d<n;d++)if(p[(i+d)%n]==o){w=(i+d)%n;break}}award([w],{k:'knock',i})};
-const act=(i,a,c)=>{const s=R?.seats[i];if(!s||R.ph!='play')return;
+/* Antes de cada partida todos apuestan; el campeón se lleva el bote (si empatan, lo reparten) */
+const askAll=()=>{R.n=0;R.ph='bet';R.st='';R.turn=-1;R.win=[];R.mano=[];R.pozo=[];R.tk=null;for(const s of R.seats){s.w=0;s.hand=[];s.st='';s.bet=s.bot?pick([5,10,20]):null}clock(60);bump({k:'bets'})};
+const placed=()=>{R.pot=R.seats.reduce((t,s)=>t+(s.bet||0),0);if(R.ph=='bet'&&R.seats.every(s=>s.bet!=null))nextHand()};
+const putBet=(i,n)=>{const s=R.seats[i];if(R.ph!='bet'||s.bet!=null||!Number.isInteger(n)||n<0||n>999)return;s.bet=n;R.pot=R.seats.reduce((t,q)=>t+(q.bet||0),0);bump({k:'bet',i});placed()};
+const payOut=()=>{const k=R.win.length,each=Math.floor(R.pot/k);R.seats.forEach((s,i)=>{const w=R.win.indexOf(i);s.sal=(s.sal||0)-(s.bet||0)+(w<0?0:each+(w==0?R.pot-each*k:0))})};
+const act=(i,a,c)=>{const s=R?.seats[i];if(!s)return;if(a=='bet')return putBet(i,c);if(R.ph!='play')return;
  if(R.g=='21'){if(R.st!='play'||s.st!='play')return;
   if(a=='hit'){const x=pull();s.hand.push(x);const m=sum21(s.hand).s;s.st=m>21?'bust':m==21?'done':'play';bump({k:'hit',i,c:x});closing()}
   else if(a=='stand'){s.st='done';bump({k:'stand',i});closing()}return}
@@ -543,9 +571,10 @@ const fromGuest=o=>{if(!R||!o||typeof o.id!='string'||o.id.length>20)return;let 
    return bump({k:'join',i:seatOf(o.id)})}
   const s=R.seats[i];s.seen=Date.now();if(!s.on){s.on=true;return cast()}if(o.f)post('p/'+o.id,view(i));return}
  if(i<1)return;R.seats[i].seen=Date.now();
- if(o.t=='bye'){if(R.ph=='lobby')R.seats.splice(i,1);else Object.assign(R.seats[i],{bot:1,id:rid(8),on:true});return bump({k:'bye'})}
+ if(o.t=='bye'){if(R.ph=='lobby')R.seats.splice(i,1);else Object.assign(R.seats[i],{bot:1,id:rid(8),on:true,bet:R.seats[i].bet??0});return bump({k:'bye'})}
  if(o.t=='act'&&o.n===R.seats[i].hand.length)act(i,o.a,o.c)};
 const hostTick=()=>{const t=Date.now(),el=t-R.ts;let ch=0;R.seats.forEach((s,i)=>{if(i&&!s.bot&&s.on&&t-s.seen>14000){s.on=false;ch=1}});if(ch||t-cast0>4000)cast();
+ if(R.ph=='bet'){const i=R.seats.findIndex(s=>s.bet==null&&(t>R.dl||!s.on&&el>5000));return i>=0?putBet(i,0):placed()}
  if(R.ph=='end'&&t>R.dl)return nextHand();if(R.ph!='play')return;const late=t>R.dl;
  if(R.g=='21'){if(R.st=='mano'){if(el<1100)return;if(R.seats.some(s=>s.st!='bust')&&sum21(R.mano).s<17){const c=pull();R.mano.push(c);return bump({k:'mano',c})}return score21()}
   const i=R.seats.findIndex(s=>s.st=='play'&&(late||s.bot&&el>900||!s.on&&el>5000));if(i>=0)auto(i)}
@@ -559,60 +588,64 @@ const myTurn=()=>V.ph=='play'&&(V.g=='21'?V.st=='play'&&me2().st=='play':V.turn=
 const link=()=>(/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?location.origin+location.pathname:SITE)+'#sala-'+N.code;
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
 const evText=()=>{const e=V.ev||{},y=e.i==V.me,w=nm(e.i);switch(e.k){case'draw':return`${w} robó del mazo. `;case'pozo':return y?'':`${w} se llevó ${la(e.c)} del pozo. `;case'drop':return y?'':`${w} botó ${la(e.c)}. `;case'hit':return y?'':`${w} pidió carta. `;case'stand':return y?'':`${w} se plantó. `}return''};
-const seatNote=(s,j)=>{if(V.ph=='lobby')return s.bot?'Sombra':j==0?'Anfitrión':'Listo';if(!s.on)return'Sin conexión';if(V.g=='21'){const m=sum21(s.cards).s;return m>21?`Se pasó (${m})`:s.st=='done'&&V.st=='play'?`Listo con ${m}`:`Suma ${m}`}return s.cards?`Sueltas ${best(s.cards).pts}`:V.turn==j?'Jugando…':`${s.n} cartas`};
+const seatNote=(s,j)=>{if(V.ph=='lobby')return s.bot?'Sombra':j==0?'Anfitrión':'Listo';if(!s.on)return'Sin conexión';if(V.ph=='bet')return s.bet==null?'Apostando…':s.bet?`Apostó ${s.bet}`:'Sin apuesta';if(V.ph=='over')return`Saldo ${sgn(s.sal)}`;if(V.g=='21'){const m=sum21(s.cards).s;return m>21?`Se pasó (${m})`:s.st=='done'&&V.st=='play'?`Listo con ${m}`:`Suma ${m}`}return s.cards?`Sueltas ${best(s.cards).pts}`:V.turn==j?'Jugando…':`${s.n} cartas`};
 const setInfo=t=>{$('ninfo').innerHTML=`<span>${t}</span>`};
 const netInfo=()=>{const m=me2(),host=nm(0);
  if(V.ph=='lobby')return V.me?`Esperando a que <b>${host}</b> empiece la partida.`:V.seats.length<2?'Pasa el código o el enlace a tus amigos. Aparecerán aquí al entrar.':`Hay <b>${V.seats.length}</b> en la mesa. Empieza cuando estén todos.`;
+ if(V.ph=='bet'){const f=V.seats.flatMap((s,j)=>s.bet==null&&j!=V.me?[nm(j)]:[]);return m.bet==null?'¿Cuánto vas a apostar?':`Apostaste <b>${m.bet}</b>. Falta que ${f.length>1?'apuesten':'apueste'}: <b>${list(f)}</b>.`}
  if(V.ph!='play'){const e=V.ev||{},hw=(e.hw||V.win).map(nm);let t='';
   if(V.g=='21'){const f=sum21(V.mano).s;t=`La Mano ${f>21?`se pasó con <b>${f}</b>`:`hizo <b>${f}</b>`}. ${hw.length?`Suma punto: <b>${list(hw)}</b>.`:'Nadie le ganó.'}`}
   else t=`${e.i==V.me?'Golpeaste':`${nm(e.i)} golpeó`}. Menos sueltas: <b>${list(hw)}</b>.`;
-  return V.ph=='over'?`${t} ${V.win.includes(V.me)?(V.win.length>1?'<b>¡Comparten la victoria!</b>':'<b>¡Ganaste la partida!</b>'):`Gana la partida <b>${list(V.win.map(nm))}</b>.`}`:t}
+  return V.ph=='over'?`${t} ${V.win.includes(V.me)?(V.win.length>1?'<b>¡Comparten la victoria!</b>':'<b>¡Ganaste la partida!</b>'):`Gana la partida <b>${list(V.win.map(nm))}</b>.`}${V.pot?` Bote: <b>${souls(V.pot)}</b>. Tu saldo: <b>${sgn(m.sal)}</b>.`:''}`:t}
  if(V.g=='21'){if(V.st=='mano')return'Turno de la Mano…';const s=sum21(m.cards).s;return m.st=='play'?`Tienes <b>${s}</b>. ¿Pides otra carta o te plantas?`:m.st=='bust'?`Te pasaste con <b>${s}</b>. Espera a los demás.`:`Te quedas con <b>${s}</b>. Espera a los demás.`}
  if(V.turn!=V.me)return`${evText()}Le toca a <b>${nm(V.turn)}</b>.`;
  if(V.st=='draw')return`${evText()}Tu turno: <b>roba una carta</b> del mazo o del pozo.`;
  const n=minDrop(m.cards,V.tk).pts;return n<=GOOD?`<b>Buen momento para golpear:</b> quedas con ${n}. O bota una carta con doble clic.`:`<b>Bota una carta</b> con doble clic, o golpea con ${n} y ganas si nadie tiene menos.`};
 const netRender=()=>{if(!V)return;const m=me2(),G=V.g=='golpe',lob=V.ph=='lobby',mine=myTurn()&&Date.now()>pend;if(!m)return;
- $('net').className=lob?'wait'+(V.me?'':' host'):'';$('code').textContent=N.code;
+ $('net').className=lob?'wait'+(V.me?'':' host'):'';$('code').textContent=N.code;$('pot').textContent=lob||!V.pot?'':`Bote ${V.pot}`;const bt=V.ph=='bet';
  const n=V.seats.length;let h='';for(let k=1;k<4;k++){const j=lob?k-(k<=V.me?1:0):(V.me+k)%n,s=lob?V.seats[j]:k<n?V.seats[j]:null;
-  h+=s?`<div class="seat ${!lob&&(G?V.turn==j:V.st=='play'&&s.st=='play'&&V.ph=='play')?'turn':''} ${!lob&&V.win.includes(j)?'win':''} ${s.on?'':'off'}" data-j="${j}"><div class="t">${esc(s.nm)}</div>${lob?'':`<div class="pts" role="img" aria-label="${s.w} puntos">${pts2(s.w,V.g)}</div><div class="mini">${s.cards?s.cards.map(mini).join(''):'<span class="mc bk"></span>'.repeat(s.n)}</div>`}<small>${seatNote(s,j)}</small></div>`:lob?'<div class="seat free"><small>Asiento libre</small></div>':''}
+  h+=s?`<div class="seat ${!lob&&(G?V.turn==j:V.st=='play'&&s.st=='play'&&V.ph=='play')?'turn':''} ${!lob&&V.win.includes(j)?'win':''} ${s.on?'':'off'}" data-j="${j}"><div class="t">${esc(s.nm)}</div>${lob?'':`<div class="pts" role="img" aria-label="${s.w} puntos">${pts2(s.w,V.g)}</div><div class="mini">${bt?'':s.cards?s.cards.map(mini).join(''):'<span class="mc bk"></span>'.repeat(s.n)}</div>`}<small>${seatNote(s,j)}</small></div>`:lob?'<div class="seat free"><small>Asiento libre</small></div>':''}
  $('seats').innerHTML=h;$('seats').style.gridTemplateColumns=lob?'':`repeat(${Math.max(1,n-1)},minmax(0,1fr))`;
  const d=mine&&V.st=='draw';
- $('nmid').innerHTML=lob?`<div class="lob"><b>${V.me?'Sala de':'Tu código para'} ${G?'Golpe':'21'}</b><button class="t" data-a="code" aria-label="Copiar el código ${N.code}">${N.code}</button><small>Tócalo para copiarlo</small></div>`:G?`<figure><button class="pc back ${d?'use':''} ${rec=='mazo'?'rec':''}" id="nmazo" data-a="mazo" ${d?'':'disabled'} aria-label="Robar del mazo">${BACK}</button><figcaption>Mazo</figcaption></figure><figure>${V.top==null?'<div class="hole"></div>':face(V.top,`${d?'use':''} ${rec=='pozo'?'rec':''}`,'button',`id="npozo" data-a="pozo" ${d?'':'disabled'}`)}<figcaption>Pozo</figcaption></figure>`:`<div style="width:100%;text-align:center"><div id="manl">La Mano: ${V.hide?sum21(V.mano).s+' + ?':sum21(V.mano).s}</div><div class="hand" id="nman"></div></div>`;
- if(!lob&&!G)row('nman',V.hide?[...V.mano,null]:V.mano,c=>c==null?back():face(c));
+ $('nmid').innerHTML=lob?`<div class="lob"><b>${V.me?'Sala de':'Tu código para'} ${G?'Golpe':'21'}</b><button class="t" data-a="code" aria-label="Copiar el código ${N.code}">${N.code}</button><small>Tócalo para copiarlo</small></div>`:bt?`<div class="lob"><b>Bote de la partida</b><div class="t">${V.pot}</div><small>Quien gane 3 manos se lo lleva</small></div>`:G?`<figure><button class="pc back ${d?'use':''} ${rec=='mazo'?'rec':''}" id="nmazo" data-a="mazo" ${d?'':'disabled'} aria-label="Robar del mazo">${BACK}</button><figcaption>Mazo</figcaption></figure><figure>${V.top==null?'<div class="hole"></div>':face(V.top,`${d?'use':''} ${rec=='pozo'?'rec':''}`,'button',`id="npozo" data-a="pozo" ${d?'':'disabled'}`)}<figcaption>Pozo</figcaption></figure>`:`<div style="width:100%;text-align:center"><div id="manl">La Mano: ${V.hide?sum21(V.mano).s+' + ?':sum21(V.mano).s}</div><div class="hand" id="nman"></div></div>`;
+ if(!lob&&!bt&&!G)row('nman',V.hide?[...V.mano,null]:V.mano,c=>c==null?back():face(c));
  $('nme').textContent=m.nm;$('nw').innerHTML=pts2(m.w,V.g);$('nw').setAttribute('aria-label',`${m.w} puntos`);
  if(!m.cards.includes(sel))sel=null;
  if(G)grouped('nmine',m.cards,mine&&V.st=='drop');else row('nmine',m.cards,c=>face(c));
- $('ns').textContent=lob?'':G?`Sueltas: ${m.cards.length>7?minDrop(m.cards,V.tk).pts:best(m.cards).pts}`:`Suma ${sum21(m.cards).s}`;
+ $('ns').textContent=lob||bt?'':G?`Sueltas: ${m.cards.length>7?minDrop(m.cards,V.tk).pts:best(m.cards).pts}`:`Suma ${sum21(m.cards).s}`;
  const B=[],hst=V.me==0;
  if(lob){B.push(['wa']);B.push(['copy','Copiar enlace','ghost']);if(hst){B.push(['game',`Cambiar a ${G?'21':'Golpe'}`,'alt']);B.push(V.seats.some(s=>s.bot)?['nobots','Quitar sombras','ghost']:['bots','Llenar con sombras','ghost',n>3]);B.push(['go','Empezar','',n<2])}}
+ else if(bt){if(m.bet==null)B.push(['bet','Poner mi apuesta',''])}
  else if(V.ph=='end')hst&&B.push(['next','Siguiente mano','']);
  else if(V.ph=='over')hst?B.push(['again','Otra partida',''],['swap',`Cambiar a ${G?'21':'Golpe'}`,'alt']):0;
  else if(mine){if(!G)B.push(['hit','Pedir carta',''],['stand','Plantarme','alt']);else if(V.st=='drop')B.push(['knock',`¡Golpear con ${minDrop(m.cards,V.tk).pts}!`,'alt']);B.push(['tip','Consejo','ghost'])}
  $('nacts').innerHTML=B.map(([a,t,c,off])=>a=='wa'?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Juega ${G?'Golpe':'21'} conmigo en El Arlequín del Abismo. Sala ${N.code}: ${link()}`)}">Invitar por WhatsApp</a>`:`<button class="btn ${c} ${rec==a?'rec':''}" data-a="${a}" ${off?'disabled':''}>${t}</button>`).join('')};
-const mark=()=>{if(!V||!N)return;const t=Date.now(),gone=!N.host&&t-heard>13000,s=Math.max(0,Math.ceil((vend-t)/1000)),on=V.ph=='play'&&!gone;$('ntime').textContent=on?`0:${String(Math.min(59,s)).padStart(2,'0')}`:'';$('ntime').className=on&&s<11&&myTurn()?'hot':'';
+const mark=()=>{if(!V||!N)return;const t=Date.now(),gone=!N.host&&t-heard>13000,s=Math.max(0,Math.ceil((vend-t)/1000)),on=(V.ph=='play'||V.ph=='bet')&&!gone;$('ntime').textContent=on?`0:${String(Math.min(59,s)).padStart(2,'0')}`:'';$('ntime').className=on&&s<11&&myTurn()?'hot':'';
  if(gone||!N.cl.connected){N.lost=1;setInfo(N.cl.connected?`Se perdió la señal de <b>${nm(0)}</b>. Esperando a que vuelva…`:'Sin conexión. Reconectando…')}else if(N.lost){N.lost=0;setInfo(netInfo())}
  if(pend&&t>pend&&pend>1){pend=0;netRender()}};
 const fly=(e,from,dl=0)=>{if(!e||RM||!from)return;const [x,y]=mid(e);e.animate([{transform:`translate(${from[0]-x}px,${from[1]-y}px) scale(.55) rotate(-300deg)`,opacity:0},{transform:'none',opacity:1}],{duration:380,delay:dl,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})};
 const fromHost=o=>{if(!N||!o)return;if(o.err||o.end){const h=N.host;shut();title();if(!h){$('room').open||$('room').showModal();$('rmsg').textContent=o.err||'El anfitrión cerró la sala.'}return}
  if(!Array.isArray(o.seats)||!o.seats[o.me])return;const old=V;if(old&&o.v<old.v)return;heard=Date.now();vend=heard+o.dl*1000;
  const isNew=!old||o.v>old.v||o.me!=old.me;V=o;if(!old){showNet();$('code').textContent=N.code;if(N.host)$('hname').value=clean(store.get('nombre'))}
- if(!isNew){if(JSON.stringify(old.seats)!=JSON.stringify(o.seats))netRender();return}
+ if(!isNew){if(JSON.stringify(old.seats)!=JSON.stringify(o.seats))netRender();netBet();return}
  pend=0;rec=null;const e=o.ev||{},pos=q=>{const x=document.querySelector(q);return x?mid(x):null};
  const from=e.k=='draw'?pos('#nmazo'):e.k=='pozo'?pos('#npozo'):e.k=='drop'?(e.i==o.me?pos(`#nmine [data-c="${e.c}"]`):pos(`.seat[data-j="${e.i}"]`)):null;
- if(e.k=='deal')sel=null;netRender();setInfo(netInfo());if(!old)return;
+ if(e.k=='deal')sel=null;netRender();setInfo(netInfo());netBet();if(!old)return;
  const own=c=>document.querySelector(`#nmine [data-c="${c}"]`),M=mid($('mano'));
  if(e.k=='deal'){[...$('nmine').children].forEach((c,i)=>{fly(c,M,i*90);setTimeout(()=>SFX.toss(),i*90)})}
  else if(e.k=='draw'||e.k=='pozo'){if(e.i==o.me)toss(e.c,from,0);else{SFX.toss();if(e.k=='pozo')burst(...(pos(`.seat[data-j="${e.i}"]`)||M),10,'mist')}}
  else if(e.k=='drop'){SFX.toss();fly($('npozo'),from);if(o.turn==o.me)tone(660,.25,.4)}
  else if(e.k=='hit'){SFX.toss();if(e.i==o.me){fly(own(e.c),M);const s=sum21(o.seats[o.me].cards).s;if(s>21)shout('Te pasaste','bad')}}
  else if(e.k=='mano'){SFX.toss();if(e.c!=null)fly(document.querySelector(`#nman [data-c="${e.c}"]`),M)}
- else if(e.k=='join')tone(520,0,.3);
+ else if(e.k=='join'||e.k=='bet')tone(520,0,.3);
  if(o.ph=='end'||o.ph=='over'){const hw=e.hw||[],w=(o.ph=='over'?o.win:hw).includes(o.me);if(e.k=='knock')SFX.hit();cackle(w);if(w){SFX.zod();burst(W/2,H*.55,70,'gold',8,.4)}else burst(W/2,H*.3,50,'fire',8,.3);
   shout(o.ph=='over'?(w?'¡Ganaste la partida!':'Perdiste la partida'):w?(o.g=='21'?'¡Punto para ti!':'¡Ganas la mano!'):hw.length?(o.g=='21'?'Sin punto':'Pierdes la mano'):'Gana la Mano',w?'':'bad');say(pick(w?['Suerte de mortal.','La mesa tiembla contigo.']:['¡Ja! El abismo te agradece.','Esa dolió, ¿verdad?']))}};
 
 /* ----- Botones de la mesa ----- */
-const doAct=(a,c)=>{if(!V||!myTurn()||Date.now()<pend)return;sel=rec=null;if(N.host)return act(0,a,c);pend=Date.now()+2500;post('h',{t:'act',id:N.id,a,c,n:me2().cards.length});netRender()};
-const NACT={go(){R.n=0;for(const s of R.seats)s.w=0;nextHand()},next(){if(R.ph=='end')nextHand()},again(){NACT.go()},swap(){R.g=R.g=='21'?'golpe':'21';NACT.go()},
+const netBet=()=>{if(V?.ph!='bet'||me2().bet!=null){if(V&&$('bet').open)shutBet();return}if($('bet').open||Date.now()<pend)return;
+ askBet('Cada uno pone lo que quiera. Quien gane 3 manos se lleva todo el bote.',n=>{if(!N)return;if(N.host)return act(0,'bet',n);pend=Date.now()+2500;post('h',{t:'act',id:N.id,a:'bet',c:n,n:0})},()=>{leave=Date.now();$('nout').onclick()})};
+const doAct=(a,c)=>{if(a=='bet')return netBet();if(!V||!myTurn()||Date.now()<pend)return;sel=rec=null;if(N.host)return act(0,a,c);pend=Date.now()+2500;post('h',{t:'act',id:N.id,a,c,n:me2().cards.length});netRender()};
+const NACT={go(){askAll()},next(){if(R.ph=='end')nextHand()},again(){NACT.go()},swap(){R.g=R.g=='21'?'golpe':'21';NACT.go()},
  bots(){let k=0;while(R.seats.length<4)R.seats.push({id:rid(8),nm:'Sombra '+(++k),bot:1,on:true,w:0,hand:[],st:'',seen:0});bump({k:'join'})},nobots(){R.seats=R.seats.filter(s=>!s.bot);bump({k:'bye'})},
  game(){R.g=R.g=='21'?'golpe':'21';store.set('mesa',R.g);bump({k:'game'})},
  async code(){try{await navigator.clipboard.writeText(N.code);setInfo(`Código <b>${N.code}</b> copiado.`)}catch{setInfo(`Tu código es <b>${N.code}</b>.`)}},
