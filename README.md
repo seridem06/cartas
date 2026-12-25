@@ -9,11 +9,20 @@ Juegos de cartas **21** y **Golpe** contra una mano de sombras, con estética de
 - **21:** acércate a 21 sin pasarte. Gana quien llegue a 5 manos.
 - **Golpe:** 7 cartas. Roba una, bota una con doble clic, y arma ternas y escaleras. Puedes golpear después de robar: ganas la mano si tus cartas sueltas suman menos que las de la Mano. Gana quien llegue a 3 manos.
 
+## Con amigos
+
+De 2 a 4 personas, cada una en su celular, para 21 y Golpe. Una persona crea la sala y comparte el código o el enlace; los asientos libres se pueden llenar con rivales automáticos.
+
+Los celulares se comunican por un servicio MQTT público, con mensajes cifrados usando el código de la sala. Quien crea la sala reparte las cartas, así que debe mantener el juego abierto.
+
+## Ayuda
+
 El botón **Consejo** marca la jugada recomendada y explica por qué.
 
 ## Tecnología
 
 - Un solo archivo, `index.html`, con HTML, CSS y JavaScript sin frameworks ni compilación.
+- Salas en línea con [MQTT.js](https://github.com/mqttjs/MQTT.js), que se carga solo al jugar con amigos.
 - Ilustraciones en SVG y partículas en Canvas.
 - Música, risas, truenos y aullidos generados con Web Audio API, sin archivos de sonido.
 - Fuentes Pirata One y Alegreya Sans, cargadas desde Google Fonts.
