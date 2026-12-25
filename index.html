@@ -649,8 +649,8 @@ const post=async(to,o)=>{const n=N;if(!n)return;try{const iv=crypto.getRandomVal
 const openRoom=async(code,id,name,host,cl)=>{const key=await crypto.subtle.importKey('raw',await sha('arlequin-clave-'+code),'AES-GCM',false,['encrypt','decrypt']);
  const base='arlequin-abismo/'+[...await sha('arlequin-sala-'+code)].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
  const me=N={cl,code,id,name,host,key,base};heard=Date.now();
- cl.on('message',async(_,p)=>{try{const [a,b]=D8.decode(p).split('.'),o=JSON.parse(D8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},key,un64(b))));if(N==me)host?fromGuest(o):fromHost(o)}catch{}});
- await new Promise(r=>cl.subscribe(base+(host?'h':'p/'+id),()=>r()))};
+ cl.on('message',async(tp,p)=>{try{const [a,b]=D8.decode(p).split('.'),o=JSON.parse(D8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},key,un64(b))));if(N==me)String(tp).endsWith('/v')?onAir(o):host?fromGuest(o):fromHost(o)}catch{}});
+ await new Promise(r=>cl.subscribe([base+(host?'h':'p/'+id),base+'v'],()=>r()))};
 const shut=()=>{chatEnd();shutBet();shutRep();if($('chars').open)$('chars').close();const n=N;N=R=V=null;sess.set(null);if(n)setTimeout(()=>n.cl.end(),400);lock?.release?.().catch(()=>{});lock=null;document.body.classList.remove('net')};
 const awake=async()=>{try{if(N&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const showNet=()=>{audio();run++;S=null;busy=false;sel=rec=null;for(const i of ['mine','riv','mid'])$(i).innerHTML='';enter();document.body.classList.add('net');if($('room').open)$('room').close();awake()};
@@ -661,7 +661,7 @@ const save=()=>N?.host&&sess.set({host:1,code:N.code,id:N.id,name:N.name,R});
 const view=i=>{const open=R.ph=='end'||R.ph=='over',e=R.ev&&{...R.ev};if(e&&e.k=='draw'&&e.i!=i)delete e.c;const h=R.mano||[];
  return{v:R.v,g:R.g,ph:R.ph,st:R.st,me:i,turn:R.turn,tk:R.turn==i?R.tk:null,top:R.pozo.at(-1)??null,dl:Math.max(0,Math.ceil((R.dl-Date.now())/1000)),ev:e,win:R.win,
   mano:R.g=='21'?(R.st=='play'&&!open?h.slice(0,1):h):[],hide:R.g=='21'&&R.st=='play'&&!open,
-  seats:R.seats.map((s,j)=>({nm:s.nm,bot:!!s.bot,on:s.on,w:s.w,st:s.st,n:s.hand.length,cards:j==i||R.g=='21'||open?s.hand:null,ch:s.ch,pub:s.pub,vo:s.bot?0:s.vo||0,mu:!!s.mu,bet:s.bet??null,sal:s.sal||0,net:s.net||0})),pot:R.pot||0,...(R.ph=='over'?{hist:R.hist,secs:R.secs}:{})}};
+  seats:R.seats.map((s,j)=>({nm:s.nm,bot:!!s.bot,on:s.on,w:s.w,st:s.st,n:s.hand.length,cards:j==i||R.g=='21'||open?s.hand:null,ch:s.ch,pub:s.pub,vo:s.bot?0:s.vo||0,mu:!!s.mu,tk:!s.bot&&!!s.vo&&!!s.tk,bet:s.bet??null,sal:s.sal||0,net:s.net||0})),pot:R.pot||0,...(R.ph=='over'?{hist:R.hist,secs:R.secs}:{})}};
 const cast=()=>{if(!R)return;cast0=Date.now();R.seats.forEach((s,i)=>{if(i==0)fromHost(view(0));else if(!s.bot)post('p/'+s.id,view(i))})};
 const bump=ev=>{R.v++;R.ev=ev;R.ts=Date.now();save();cast()};
 const pull=()=>{if(!R.deck.length){const t=R.pozo.pop();R.deck=shuf(R.pozo);R.pozo=t==null?[]:[t]}return R.deck.pop()};
@@ -702,7 +702,7 @@ const fromGuest=o=>{if(!R||!o||typeof o.id!='string'||o.id.length>20)return;let 
    else if(bot>0){Object.assign(R.seats[bot],{id:o.id,nm,pub:rid(6),on:true,bot:0,seen:Date.now()});giveChar(bot,o.ch)}
    else return post('p/'+o.id,{err:R.ph=='lobby'||R.seats.length>3?'La sala ya está llena.':'La partida ya empezó. Pide que creen otra sala.'});
    if(R.chat)post('p/'+o.id,{chats:R.chat});return bump({k:'join',i:seatOf(o.id)})}
-  const s=R.seats[i],nv=typeof o.vo=='string'?o.vo.slice(0,8):0,ch=(s.vo||0)!==nv||!!s.mu!=!!o.mu;s.seen=Date.now();s.vo=nv;s.mu=!!o.mu;if(o.f&&R.chat)post('p/'+o.id,{chats:R.chat});if(!s.on||ch){s.on=true;return cast()}if(o.f)post('p/'+o.id,view(i));return}
+  const s=R.seats[i],nv=typeof o.vo=='string'?o.vo.slice(0,8):0,ch=(s.vo||0)!==nv||!!s.mu!=!!o.mu||!!s.tk!=!!o.tk;s.seen=Date.now();s.vo=nv;s.mu=!!o.mu;s.tk=!!nv&&!!o.tk;if(o.f&&R.chat)post('p/'+o.id,{chats:R.chat});if(!s.on||ch){s.on=true;return cast()}if(o.f)post('p/'+o.id,view(i));return}
  if(i>=0&&o.t=='chat'){R.seats[i].seen=Date.now();return relayChat(i,o.x)}
  if(i>=0&&o.t=='rtc')return relayRtc(i,o.to,o.d);
  if(i<1)return;R.seats[i].seen=Date.now();
@@ -823,44 +823,66 @@ const sendChat=x=>{x=x.trim();if(!x||!N||!V||Date.now()-lastC<350)return;lastC=D
 const openChat=o=>{$('chat').classList.toggle('open',o);if(o){unread=0;bubs={};badge();netRender();$('clist').scrollTop=1e6;if(matchMedia('(min-width:1000px)').matches)$('cin').focus()}};
 
 /* Voz: cada par de jugadores abre una conexión directa */
-const hello=f=>post('h',{t:'join',id:N.id,nm:N.name,ch:myChar(),f:f?1:0,vo:vo?.tok||0,mu:!!vo?.mu});
-const tellVoice=()=>{if(!N)return;if(N.host){const s=R.seats[0];s.vo=vo?.tok||0;s.mu=!!vo?.mu;cast()}else{N.hi=Date.now();hello()}};
+const hello=f=>post('h',{t:'join',id:N.id,nm:N.name,ch:myChar(),f:f?1:0,vo:vo?.tok||0,mu:!!vo?.mu,tk:!!vo?.st});
+const tellVoice=()=>{if(!N)return;if(N.host){const s=R.seats[0];s.vo=vo?.tok||0;s.mu=!!vo?.mu;s.tk=!!vo?.st;cast()}else{N.hi=Date.now();hello()}};
 const meter=st=>{try{const a=ac.createAnalyser();a.fftSize=512;ac.createMediaStreamSource(st).connect(a);return a}catch{return null}};
 const loud=a=>{if(!a)return false;const d=new Uint8Array(a.fftSize);a.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));return m>9};
 const drop=p=>{const c=vo?.pcs.get(p);if(!c)return;vo.pcs.delete(p);c.pc.onconnectionstatechange=null;c.pc.close();if(c.au){c.au.srcObject=null;c.au.remove()}};
-const mkPeer=(p,tok,tries)=>{drop(p);const pc=new RTCPeerConnection({iceServers:ICE}),c={pc,tok,t:Date.now(),tries,ok:false};vo.pcs.set(p,c);for(const k of vo.st.getTracks())pc.addTrack(k,vo.st);
+const mkPeer=(p,tok,tries)=>{drop(p);const pc=new RTCPeerConnection({iceServers:ICE}),c={pc,tok,t:Date.now(),tries,ok:false};vo.pcs.set(p,c);if(vo.st)for(const k of vo.st.getTracks())pc.addTrack(k,vo.st);
  pc.ontrack=e=>{if(c.au)return;const a=c.au=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=e.streams[0]||new MediaStream([e.track]);document.body.append(a);a.play().catch(()=>addEventListener('pointerdown',()=>a.play().catch(()=>{}),{once:true}));c.an=meter(a.srcObject)};
  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s=='connected'){c.ok=true;c.bad=false}else if(s=='failed'){c.ok=false;c.bad=true;c.t=Date.now()}else if(s=='disconnected')c.ok=false;drawVoice()};return c};
 const ready=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();const t=setTimeout(r,2500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState=='complete'){clearTimeout(t);r()}}});
 const rtcTo=(to,d)=>{if(N.host)relayRtc(0,to,d);else post('h',{t:'rtc',id:N.id,to,d})};
 const relayRtc=(i,to,d)=>{const f=R?.seats[i],j=R?.seats.findIndex(s=>s.pub===to);if(!f||j<0||!d||typeof d.s!='string'||d.s.length>20000)return;const m={k:d.k=='o'?'o':'a',s:d.s,a:String(d.a).slice(0,8),b:String(d.b).slice(0,8)};j==0?onRtc(f.pub,m):post('p/'+R.seats[j].id,{rtc:{from:f.pub,d:m}})};
-const callPeer=async(p,tok,tries=0)=>{const me=vo,c=mkPeer(p,tok,tries);try{await c.pc.setLocalDescription(await c.pc.createOffer());await ready(c.pc);if(vo==me&&me.pcs.get(p)==c)rtcTo(p,{k:'o',s:c.pc.localDescription.sdp,a:me.tok,b:tok})}catch{c.bad=true}};
+const callPeer=async(p,tok,tries=0)=>{const me=vo,c=mkPeer(p,tok,tries);try{if(!me.st)c.pc.addTransceiver('audio',{direction:'recvonly'});await c.pc.setLocalDescription(await c.pc.createOffer());await ready(c.pc);if(vo==me&&me.pcs.get(p)==c)rtcTo(p,{k:'o',s:c.pc.localDescription.sdp,a:me.tok,b:tok})}catch{c.bad=true}};
 const onRtc=async(p,d)=>{if(!vo||!d||d.b!==vo.tok)return;const me=vo;try{if(d.k=='o'){const c=mkPeer(p,d.a,0);await c.pc.setRemoteDescription({type:'offer',sdp:d.s});await c.pc.setLocalDescription(await c.pc.createAnswer());await ready(c.pc);if(vo==me&&me.pcs.get(p)==c)rtcTo(p,{k:'a',s:c.pc.localDescription.sdp,a:me.tok,b:d.a})}
   else{const c=me.pcs.get(p);if(c&&c.tok===d.a&&c.pc.signalingState=='have-local-offer')await c.pc.setRemoteDescription({type:'answer',sdp:d.s})}}catch{}};
-const syncVoice=()=>{if(!V||!N)return;const m=me2();for(const s of V.seats)if(s!==m&&!s.bot&&!!vocal[s.pub]!=!!s.vo){if(s.pub in vocal||s.vo)sys(`${esc(s.nm)} ${s.vo?'entró a':'salió de'} la voz.`);vocal[s.pub]=!!s.vo}
- if(vo&&m.vo===vo.tok){const on=new Map(V.seats.filter(s=>s!==m&&s.vo&&!s.bot).map(s=>[s.pub,s.vo]));for(const [p,c] of [...vo.pcs])if(!on.has(p)||on.get(p)!==c.tok)drop(p);for(const [p,tok] of on)if(!vo.pcs.has(p)&&m.pub<p)callPeer(p,tok)}drawVoice()};
-const watchVoice=()=>{if(!vo||!V)return;const t=Date.now(),m=me2();for(const [p,c] of [...vo.pcs])if(!c.ok&&t-c.t>(c.bad?2500:14000)){c.bad=true;if(m.pub<p&&c.tries<3)callPeer(p,c.tok,c.tries+1);else c.t=t}
- for(const s of V.seats){const a=s===m?(vo.mu?null:vo.an):vo.pcs.get(s.pub)?.an,e=document.querySelector(s===m?'#nav .av':`.seat[data-p="${s.pub}"] .av`);e?.classList.toggle('sp',!s.mu&&loud(a))}};
-const vstate=s=>{if(!s.vo||s.bot)return'';const c=vo?.pcs.get(s.pub),k=!vo?'#cdbce6':c?.ok?'#5dff9b':c?.bad?'#ff5a72':'#e0ad4c';return `<span class="vi" title="${s.mu?'Micrófono apagado':'En la voz'}">${micSvg(k,s.mu)}</span>`};
+const wanted=()=>V.seats.filter(s=>s!==me2()&&s.vo&&!s.bot&&(s.tk||vo?.st));
+const syncVoice=()=>{if(!V||!N)return;const m=me2(),talk=V.seats.some(s=>s!==m&&s.tk);for(const s of V.seats)if(s!==m&&!s.bot&&!!vocal[s.pub]!=!!s.tk){if(s.pub in vocal||s.tk)sys(`${esc(s.nm)} ${s.tk?'entró a':'salió de'} la voz.`);vocal[s.pub]=!!s.tk}
+ if(!vo&&talk&&!voBusy&&window.RTCPeerConnection){vo=newVoice(null);tellVoice()}else if(vo&&!vo.st&&!talk){voiceOff();return}
+ if(vo&&m.vo===vo.tok){const on=new Map(wanted().map(s=>[s.pub,s.vo]));for(const [p,c] of [...vo.pcs])if(!on.has(p)||on.get(p)!==c.tok)drop(p);for(const [p,tok] of on)if(!vo.pcs.has(p)&&m.pub<p)callPeer(p,tok)}drawVoice()};
+const newVoice=st=>({tok:rid(6),st,mu:false,pcs:new Map(),need:new Map(),an:st&&meter(st)});
+
+/* Vía de respaldo: si la conexión directa no sale, la voz viaja en paquetes cifrados por el servicio de la sala.
+   12 kHz, 4 bits por muestra (ADPCM), solo mientras alguien habla. */
+const AR=12000,ST=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],SX=[-1,-1,-1,-1,2,4,6,8];
+const step=(q,n)=>{const t=ST[q.i];let d=t>>3;if(n&4)d+=t;if(n&2)d+=t>>1;if(n&1)d+=t>>2;q.v=Math.max(-32768,Math.min(32767,q.v+(n&8?-d:d)));q.i=Math.max(0,Math.min(88,q.i+SX[n&7]));return q.v};
+const pack=(f,q)=>{const o=new Uint8Array(3+(f.length>>1));o[0]=q.v&255;o[1]=q.v>>8&255;o[2]=q.i;for(let k=0;k<f.length>>1;k++){let y=0;for(const h of [0,1]){const x=Math.max(-1,Math.min(1,f[k*2+h]))*32767;let d=x-q.v,n=0,t=ST[q.i];if(d<0){n=8;d=-d}if(d>=t){n|=4;d-=t}t>>=1;if(d>=t){n|=2;d-=t}t>>=1;if(d>=t)n|=1;step(q,n);y|=n<<h*4}o[3+k]=y}return o};
+const unpack=u=>{const q={v:(u[0]|u[1]<<8)<<16>>16,i:Math.min(88,u[2])},f=new Float32Array((u.length-3)*2);for(let k=3;k<u.length;k++){f[(k-3)*2]=step(q,u[k]&15)/32768;f[(k-3)*2+1]=step(q,u[k]>>4)/32768}return f};
+let air=null,rx={};
+const airStop=()=>{if(!air)return;air.p.onaudioprocess=null;air.p.disconnect();air.src.disconnect();air=null};
+const airStart=()=>{if(air||!vo?.st||!ac)return;const src=ac.createMediaStreamSource(vo.st),p=ac.createScriptProcessor(4096,1,1),q={v:0,i:0},rt=ac.sampleRate/AR;let buf=[],pos=0,hang=0,seq=0,beat=0;air={src,p};
+ p.onaudioprocess=e=>{if(!vo?.st||!N)return;const d=e.inputBuffer.getChannelData(0);let lp=air?.lp||0;const k=Math.min(1,AR*2.6/ac.sampleRate);for(let i=0;i<d.length;i++){lp+=(d[i]-lp)*k;if(pos--<=0){buf.push(lp);pos+=rt}}if(air)air.lp=lp;
+  if(buf.length<3000)return;const f=buf.splice(0,3000);let m=0;for(const x of f)m+=x*x;hang=Math.sqrt(m/f.length)>.006?3:hang-1;const t=Date.now(),me=me2()?.pub;
+  if(!vo.mu&&hang>0){beat=t;post('v',{p:me,n:++seq,a:b64(pack(f,q))})}else if(t-beat>1500){beat=t;post('v',{p:me,n:++seq})}};
+ src.connect(p);p.connect(ac.destination)};
+const onAir=o=>{if(!vo||!V||!o||typeof o.p!='string'||o.p==me2()?.pub||!V.seats.some(s=>s.pub===o.p&&s.tk)||vo.pcs.get(o.p)?.ok)return;const x=rx[o.p]??={n:0,at:0};if(o.n<=x.n&&x.n-o.n<50)return;x.n=o.n;x.t=Date.now();if(typeof o.a!='string'||o.a.length>8000||!ac)return;
+ ac.resume?.();const f=unpack(un64(o.a)),b=ac.createBuffer(1,f.length,AR);b.copyToChannel(f,0);const now=ac.currentTime;if(x.at<now+.02)x.at=now+.28;if(x.at>now+1.6)return;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.3;s.buffer=b;s.connect(g).connect(ac.destination);if(!x.an){x.an=ac.createAnalyser();x.an.fftSize=512}s.connect(x.an);s.start(x.at);x.at+=b.duration};
+const viaAir=p=>Date.now()-(rx[p]?.t||0)<4500;
+const watchVoice=()=>{if(!vo||!V)return;const t=Date.now(),m=me2();
+ {const w=new Set(wanted().map(s=>s.pub));for(const p of [...vo.need.keys()])if(!w.has(p)||vo.pcs.get(p)?.ok)vo.need.delete(p);for(const p of w)if(!vo.pcs.get(p)?.ok&&!vo.need.has(p))vo.need.set(p,t);const go=!!vo.st&&[...vo.need.values()].some(x=>t-x>5000);go?airStart():airStop();const key=[...w].map(p=>vo.pcs.get(p)?.ok?1:viaAir(p)?2:0).join();if(key!=vo.key){vo.key=key;drawVoice()}}for(const [p,c] of [...vo.pcs])if(!c.ok&&t-c.t>(c.bad?2500:14000)){c.bad=true;if(m.pub<p&&c.tries<3)callPeer(p,c.tok,c.tries+1);else c.t=t}
+ for(const s of V.seats){const a=s===m?(vo.mu?null:vo.an):vo.pcs.get(s.pub)?.ok?vo.pcs.get(s.pub).an:viaAir(s.pub)?rx[s.pub].an:null,e=document.querySelector(s===m?'#nav .av':`.seat[data-p="${s.pub}"] .av`);e?.classList.toggle('sp',!s.mu&&loud(a))}};
+const linked=s=>!!vo?.pcs.get(s.pub)?.ok||viaAir(s.pub);
+const vstate=s=>s.tk&&!s.bot?`<span class="vi" title="${s.mu?'Micrófono apagado':'En la voz'}">${micSvg(linked(s)?'#5dff9b':'#e0ad4c',s.mu)}</span>`:'';
 const vol=()=>mute?0:vo?.13:.5;
-const drawVoice=()=>{if(!V)return;const m=me2(),oth=V.seats.filter(s=>s!==m&&s.vo&&!s.bot),b=$('nmic');b.className='ico'+(vo?vo.mu?' mu':' on':oth.length?' call':'');b.innerHTML=micSvg(vo&&!vo.mu?'#0a0610':'#f1e8d2',!vo||vo.mu);b.setAttribute('aria-label',vo?vo.mu?'Activar micrófono':'Silenciar micrófono':'Hablar con la sala');
- const ok=vo?oth.filter(s=>vo.pcs.get(s.pub)?.ok).length:0,bad=vo?oth.filter(s=>vo.pcs.get(s.pub)?.bad&&vo.pcs.get(s.pub).tries>2||vo.pcs.get(s.pub)?.bad&&m.pub>s.pub):[];
- $('vst').textContent=!vo?oth.length?`En la voz: ${list(oth.map(s=>s.nm))}`:'Voz apagada':bad.length?`Sin voz con ${list(bad.map(s=>s.nm))}. Prueben con el mismo WiFi.`:!oth.length?'Esperando a que alguien más entre a la voz':ok<oth.length?'Conectando la voz…':vo.mu?'Estás en silencio':'Te escuchan';
- $('vbt').textContent=vo?'Salir de la voz':'Entrar a la voz';$('vbt').className='btn'+(vo?' ghost':'');$('vbt').disabled=voBusy;
+const drawVoice=()=>{if(!V)return;const m=me2(),oth=V.seats.filter(s=>s!==m&&s.tk),on=!!vo?.st,b=$('nmic');b.className='ico'+(on?vo.mu?' mu':' on':oth.length?' call':'');b.innerHTML=micSvg(on&&!vo.mu?'#0a0610':'#f1e8d2',!on||vo.mu);b.setAttribute('aria-label',on?vo.mu?'Activar micrófono':'Silenciar micrófono':'Hablar con la sala');
+ const ok=oth.filter(linked),slow=ok.filter(s=>!vo?.pcs.get(s.pub)?.ok),who=a=>list(a.map(s=>s.nm)),hear=!oth.length?'':ok.length<oth.length?`Conectando con ${who(oth.filter(s=>!linked(s)))}…`:`Escuchas a ${who(oth)}${slow.length?' (con un segundo de retraso)':''}.`;
+ $('vst').textContent=!on?hear||'Nadie está hablando':`${hear||'Los demás te oyen, pero nadie más activó su micrófono.'}${vo.mu?' Estás en silencio.':''}`;
+ $('vbt').textContent=on?'Dejar de hablar':'Hablar';$('vbt').className='btn'+(on?' ghost':'');$('vbt').disabled=voBusy;
  for(const s of V.seats){const e=document.querySelector(`.seat[data-p="${s.pub}"]`);if(!e)continue;e.querySelector('.vi')?.remove();e.insertAdjacentHTML('beforeend',vstate(s))}};
-const voiceOn=async()=>{if(vo||voBusy||!N)return;if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){sys('Este navegador no permite usar la voz. Usa el chat.');openChat(true);return}
+const voiceOn=async()=>{if(vo?.st||voBusy||!N)return;if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){sys('Este navegador no permite usar la voz. Usa el chat.');openChat(true);return}
  const n=N;voBusy=true;drawVoice();setInfo('Permite el uso del micrófono para hablar con la sala.');let st=null;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch{}
  voBusy=false;if(N!=n||!V){st?.getTracks().forEach(k=>k.stop());return}
  if(!st){setInfo('No pude usar el micrófono. Dale permiso en el candado de la barra del navegador.');return drawVoice()}
- audio();vo={tok:rid(6),st,mu:false,pcs:new Map(),an:meter(st)};if(mg)mg.gain.value=vol();tellVoice();drawVoice();setInfo('Estás en la voz. Toca el micrófono para silenciarte.');setTimeout(()=>{if(N==n&&V)setInfo(netInfo())},4000)};
-const voiceOff=quiet=>{if(!vo)return;for(const p of [...vo.pcs.keys()])drop(p);vo.st.getTracks().forEach(k=>k.stop());vo=null;if(mg)mg.gain.value=vol();if(!quiet){tellVoice();drawVoice()}};
-const chatEnd=()=>{voiceOff(true);unread=0;bubs={};seenC=0;vocal={};badge();$('clist').innerHTML='';$('chat').classList.remove('open')};
+ audio();voiceOff(true);vo=newVoice(st);if(mg)mg.gain.value=vol();tellVoice();drawVoice();setInfo('Ya te oyen. Toca el micrófono para silenciarte.');setTimeout(()=>{if(N==n&&V)setInfo(netInfo())},4000)};
+const voiceOff=quiet=>{if(!vo)return;airStop();for(const p of [...vo.pcs.keys()])drop(p);vo.st?.getTracks().forEach(k=>k.stop());vo=null;if(mg)mg.gain.value=vol();if(!quiet){tellVoice();drawVoice()}};
+const chatEnd=()=>{voiceOff(true);unread=0;bubs={};seenC=0;vocal={};rx={};badge();$('clist').innerHTML='';$('chat').classList.remove('open')};
 $('quick').innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join('');
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)sendChat(b.textContent)};
 $('cform').onsubmit=e=>{e.preventDefault();sendChat($('cin').value);$('cin').value=''};
 $('nchat').onclick=()=>openChat(!chatOpen());$('cx').onclick=()=>openChat(false);
-$('vbt').onclick=()=>vo?voiceOff():voiceOn();
-$('nmic').onclick=()=>{if(!vo)return voiceOn();vo.mu=!vo.mu;vo.st.getAudioTracks().forEach(k=>k.enabled=!vo.mu);tellVoice();drawVoice()};
+$('vbt').onclick=()=>vo?.st?voiceOff():voiceOn();
+$('nmic').onclick=()=>{if(!vo?.st)return voiceOn();vo.mu=!vo.mu;vo.st.getAudioTracks().forEach(k=>k.enabled=!vo.mu);tellVoice();drawVoice()};
 setInterval(()=>{if(!V||!N)return;watchVoice();const t=Date.now();for(const p in bubs)if(bubs[p].t<t){delete bubs[p];document.querySelector(`.seat[data-p="${p}"] .bub`)?.remove()}},200);
 
 /* ----- Botones de la mesa ----- */

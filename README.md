@@ -17,7 +17,7 @@ Antes de repartir, cada jugador apuesta «almas», que son fichas del juego y no
 
 De 2 a 4 personas, cada una en su celular, para 21 y Golpe. Una persona crea la sala y comparte el código o el enlace; los asientos libres se pueden llenar con rivales automáticos.
 
-La sala tiene chat escrito, con frases rápidas, y voz en vivo. La voz viaja directa entre los equipos (WebRTC), sin servidor de retransmisión: en algunas redes móviles puede no conectar.
+La sala tiene chat escrito, con frases rápidas, y voz en vivo. Todos escuchan sin activar su micrófono. La voz viaja directa entre los equipos (WebRTC) y, si la red lo impide, pasa cifrada por el servicio de la sala con cerca de un segundo de retraso.
 
 Los celulares se comunican por un servicio MQTT público, con mensajes cifrados usando el código de la sala. Quien crea la sala reparte las cartas, así que debe mantener el juego abierto.
 
