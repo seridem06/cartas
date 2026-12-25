@@ -11,7 +11,7 @@ Juegos de cartas **21** y **Golpe** contra una mano de sombras, con estética de
 
 Hay 8 personajes para elegir, cada uno con su figura en la mesa, su retrato y su tono de risa: Arlequín, Can Umbrío, Dama Sanguina, Duque Astado, Cuervo Ahorcado, Gárgola, Hidra Abisal y Fauce.
 
-Antes de repartir, cada jugador apuesta «almas», que son fichas del juego y no dinero real. Quien gana la partida se lleva el bote.
+Antes de repartir, cada jugador apuesta «almas», que son fichas del juego y no dinero real. Quien gana la partida se lleva el bote. Al terminar, un reporte muestra posiciones, saldos y el resultado de cada mano.
 
 ## Con amigos
 
@@ -20,6 +20,8 @@ De 2 a 4 personas, cada una en su celular, para 21 y Golpe. Una persona crea la 
 Los celulares se comunican por un servicio MQTT público, con mensajes cifrados usando el código de la sala. Quien crea la sala reparte las cartas, así que debe mantener el juego abierto.
 
 ## Ayuda
+
+El botón **Velocidad** cambia el ritmo de las jugadas: Tranquila, Normal o Rápida.
 
 El botón **Consejo** marca la jugada recomendada y explica por qué.
 
